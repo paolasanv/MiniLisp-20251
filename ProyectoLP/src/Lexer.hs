@@ -5,6 +5,7 @@ import Data.Char
 data Token = TokenNum Double
           | TokenBool Bool
           | TokenId String
+          | TokenChar Char
           | TokenSuma
           | TokenResta
           | TokenMultiplicacion
@@ -30,10 +31,14 @@ data Token = TokenNum Double
           | TokenCond 
           | TokenElse
           | TokenLetrec
+          | TokenString
+          | TokenList
+          | TokenListNull
 
 instance Show Token where
   show (TokenNum x) = show x
   show (TokenId  s) = s
+  show (TokenChar c) = "#|" ++ [c]
   show (TokenBool False) = "#f"
   show (TokenBool True) = "#t"
   show TokenSuma = "+"
@@ -61,7 +66,10 @@ instance Show Token where
   show TokenCond = "cond"
   show TokenElse = "else"
   show TokenLetrec = "letrec"
-
+  show TokenString = "string"
+  show TokenList = "list"
+  show TokenListNull = "null"
+  
 
 lexer :: String -> [Token]
 lexer [] = []
@@ -93,6 +101,12 @@ lexer ('l':'a':'m':'b':'d':'a':xs) = TokenLambda : (lexer xs)
 lexer ('i':'f':xs) = TokenIf : (lexer xs)
 lexer ('c':'o':'n':'d':xs) = TokenCond : (lexer xs)
 lexer ('e':'l':'s':'e':xs) = TokenElse : (lexer xs)
+lexer ('#' : '|': x : xs) 
+  |isAlpha x = (TokenChar x) : (lexer xs)
+lexer ('s':'t':'r':'i':'n':'g':xs) = TokenString : (lexer xs)
+lexer ('l':'i':'s':'t':xs) = TokenList : (lexer xs)
+lexer ('n':'u':'l':'l':xs) = TokenListNull : (lexer xs)
+
 lexer (x:xs)
   |isAlpha x = lexVar (x:xs)
   |isDigit x = TokenNum (read a) : (lexer b)
