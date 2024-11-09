@@ -34,6 +34,7 @@ data Token = TokenNum Double
           | TokenString
           | TokenList
           | TokenListNull
+          | TokenCons
 
 instance Show Token where
   show (TokenNum x) = show x
@@ -69,7 +70,7 @@ instance Show Token where
   show TokenString = "string"
   show TokenList = "list"
   show TokenListNull = "null"
-  
+  show TokenCons = "cons"
 
 lexer :: String -> [Token]
 lexer [] = []
@@ -106,7 +107,7 @@ lexer ('#' : '|': x : xs)
 lexer ('s':'t':'r':'i':'n':'g':xs) = TokenString : (lexer xs)
 lexer ('l':'i':'s':'t':xs) = TokenList : (lexer xs)
 lexer ('n':'u':'l':'l':xs) = TokenListNull : (lexer xs)
-
+lexer ('c':'o':'n':'s':xs) = TokenCons : (lexer xs)
 lexer (x:xs)
   |isAlpha x = lexVar (x:xs)
   |isDigit x = TokenNum (read a) : (lexer b)
