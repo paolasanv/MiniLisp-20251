@@ -1,5 +1,4 @@
 {
-{
 module Parser where
 
 import Lexer
@@ -17,6 +16,8 @@ import Data.List
       num             	{ TokenNum $$ }
       bool            	{ TokenBool $$ }
       id              	{ TokenId $$}
+      char              { TokenChar $$} 
+      null              { TokenListNull}
       '+'             	{ TokenSuma }
       '-'             	{ TokenResta }
       '*'             	{ TokenMultiplicacion }
@@ -42,11 +43,9 @@ import Data.List
       cond 							{ TokenCond }
       else 							{ TokenElse }
       letrec            { TokenLetrec}
-
-      char              { TokenChar $$} 
       string            { TokenString } 
       list              { TokenList}
-      null {TokenListNull}
+      cons              { TokenCons}
 %%
 
 {- Definición de la sintaxis concreta -}
@@ -54,6 +53,7 @@ SASA : num                             											{NumS $1}
     | bool                              										{BooleanS $1}
     | id                                										{IdS $1}
     | char                                                  {CharS $1}
+    | null                                                  {NullS}
     | '(' OP1 SASA ')'                  							 			{Op1S $2 $3 }
     | '(' OP2 args ')'                  										{Op2S $2 $3 }
     | '(' LET '(' defs ')' SASA ')'      										{LetS $2 $4 $6}
@@ -62,16 +62,8 @@ SASA : num                             											{NumS $1}
     | '(' if SASA SASA SASA ')' 														{IfS $3 $4 $5}
     | '(' cond '(' condiciones ')'  '(' else SASA ')' ')'  	{CondS $4 $8} 	
     | '(' string caracteres ')'                             {StringS $3}
-    | '(' list elementos ')'                                {ListS $3}
-
-caracteres : char   {[$1]}
-  | char caracteres {$1:$2}
-
-elementos : null      {[]}
-  | elementosNotNull  {$1}
-
-elementosNotNull : SASA    {[$1]}
-  | SASA elementosNotNull  {$1:$2}
+    | '(' list args ')'                                     {ListS $3}
+    | '(' cons SASA args ')'                                {ConsS $3 $4}
    
 OP1: add1 {"add1"}
   | sub1  {"sub1"}
@@ -104,7 +96,10 @@ encabezado: id 	{[$1]}
 
 condiciones: '[' SASA SASA ']' 					{[($2, $3)]}
 	| '[' SASA SASA ']' condiciones		{($2,$3): $5}
-		
+	
+caracteres : char   {[$1]}
+  | char caracteres {$1:$2}
+
 {
 
 parseError :: [Token] -> a
@@ -114,6 +109,7 @@ data SASA = NumS Double
         | BooleanS Bool
         | IdS String
         | CharS Char
+        | NullS
         | Op1S String SASA
         | Op2S String [SASA]
         | LetS String [(String,SASA)] SASA
@@ -123,6 +119,7 @@ data SASA = NumS Double
         | CondS [(SASA,SASA)] SASA
         | StringS [Char]
         | ListS [SASA]
+        | ConsS SASA [SASA]
  
 instance Show SASA where
   show (NumS x) = show x
@@ -130,6 +127,7 @@ instance Show SASA where
   show (BooleanS False) = "#f"
   show (IdS s) = s
   show (CharS c) = "#|" ++ [c]
+  show (NullS) = "null"
   show (Op1S "add1" sasa) = "(add1 " ++ show sasa ++ ")"
   show (Op1S "sub1" sasa) = "(sub1 " ++ show sasa ++ ")"
   show (Op1S "sqrt" sasa) = "(sqrt " ++ show sasa ++ ")"
@@ -151,9 +149,9 @@ instance Show SASA where
   show (AppFunS sasa sasa2) = "(" ++ show sasa ++ " " ++ showLista sasa2 ++ ")"
   show (IfS sasa sasa2 sasa3) = "(if " ++ show sasa ++ " " ++ show sasa2 ++ " " ++ show sasa3 ++ ")"
   show (CondS xs sasa) = "(cond (" ++ showCond xs ++ ")" ++ " (else " ++  show sasa ++ ")" ++ ")"
-  show (StringS xs) =  "\"" ++ showChars xs ++ "\""
-  show (ListS xs) = if null xs then "'(())" else "'(" ++ showLista xs ++")"
-
+  show (StringS xs) =  "(string " ++ showS xs++ ")" 
+  show (ListS xs) = "(list " ++ showLista xs ++ ")" 
+  show (ConsS sasa xs) = "(cons " ++ show sasa ++ " " ++ showLista xs ++ ")"
 
 showLista :: [SASA] -> String
 showLista [x] = show x
@@ -175,5 +173,9 @@ showCond ((sasa,sasa2):xs) = "[" ++ show sasa ++ " " ++ show sasa2  ++ "] " ++ s
 showChars :: [Char] -> String
 showChars [x] = [x] ++ []
 showChars (x:xs) = [x] ++  showChars xs
+
+showS :: [Char] -> String
+showS [x] = "#|" ++ [x]
+showS (x:xs) = "#|" ++ [x] ++ " " ++ showS xs
 
 }
