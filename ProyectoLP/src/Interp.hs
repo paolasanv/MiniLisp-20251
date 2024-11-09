@@ -4,10 +4,14 @@ import Desugar
 import Parser
 
 data Value =  NumV Double
-    | BooleanV Bool
-    | ClosureV String ASA Env
-    | ExprV ASA Env 
-    
+           | BooleanV Bool
+           | ExprV ASA Env
+           | ClosureV String ASA Env
+           | CharV Char 
+           | NullV
+           | StringV String
+           | ConsV Value Value
+           
 type Env = [(String,Value)]
 
 num :: Value -> Double
@@ -23,11 +27,27 @@ instance Show Value where
   show (BooleanV True) = "#t"
   show (BooleanV False) = "#f"
   show (ClosureV s asa e) = "#procedure"
+  show (CharV c) = "#|" ++ [c]
+  show (NullV) = "()"
+  show (StringV s) = "\"" ++ s ++ "\"" 
+  show (ConsV h t) = "(" ++ showListV (listValues (ConsV h t)) ++")"
+
+listValues :: Value ->[Value] 
+listValues (ConsV h NullV) = [h]
+listValues (ConsV h t) = [h] ++ listValues t
+
+showListV :: [Value] -> String 
+showListV [x] = show x
+showListV (x:xs) = show x ++ " " ++ showListV xs 
 
 interp :: ASA -> Env -> Value
 interp (Num n) env = NumV n
 interp (Boolean b) env = BooleanV b 
 interp (Id s) env =  deleteMaybe (error "Varible libre") (lookup s env)
+interp (Char c) env = CharV c
+interp (Null) env = NullV
+interp (String xs) env = StringV (toString xs [])
+interp (Cons h t) env = ConsV (interp h env) (interp t env) 
 interp (OpUnario "add1" expr) env = NumV (num (strict (interp expr env)) + 1) 
 interp (OpUnario "sub1" expr) env = NumV (num (strict (interp expr env)) - 1) 
 interp (OpUnario "sqrt" expr) env = NumV (sqrt (num (strict (interp expr env)))) 
@@ -87,6 +107,11 @@ strict (NumV n) = NumV n
 strict (BooleanV b) = BooleanV b
 strict (ExprV a e) = strict (interp a e)
 strict (ClosureV p c e) = ClosureV p c e
+strict (CharV c) = CharV c 
+strict (NullV) = NullV 
+strict (StringV s) = StringV s    
+strict (ConsV h t) = ConsV h t
+
 
 cuerpoClosure :: Value -> ASA
 cuerpoClosure (ClosureV _ c _) = c
@@ -99,4 +124,8 @@ paramClosure (ClosureV p _ _) = p
 
 deleteMaybe :: a -> Maybe a -> a
 deleteMaybe d Nothing = d
-deleteMaybe _ (Just x) = x   
+deleteMaybe _ (Just x) = x 
+
+toString :: [Char] -> String -> String 
+toString [x] acc = [x] ++ acc 
+toString (x:xs) acc = toString ([x]++acc) xs  
