@@ -61,6 +61,7 @@ desugar (LetS "letrec" xs c) = desugar $ desugarLetRec xs c
 desugar (FunS xs c) = curryAndDesugar xs c
 desugar (AppFunS f xs) = desugarAppFun f (reverse xs)
 desugar (IfS c t e) = If (desugar c) (desugar t) (desugar e)
+desugar (CondS xs e) = desugarCond xs e
 desugar (ConsS x [y]) = Cons (desugar x) (desugar y)
 desugar (ConsS x xs) = Cons (desugar x) (desugarList xs)
 desugar (ListS [x]) = Cons (desugar x) (Null)
