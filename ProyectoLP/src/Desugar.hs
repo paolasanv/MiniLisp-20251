@@ -5,17 +5,23 @@ import Parser
 data ASA = Num Double
         | Boolean Bool
         | Id String
+        | Char Char 
+        | Null
         | OpUnario String ASA
         | OpBinario String ASA ASA
         | Fun String ASA
         | AppFun ASA ASA
         | If ASA ASA ASA
+        | String [Char]
+        | Cons ASA ASA
 
 instance Show ASA where
   show (Num x) = show x
   show (Boolean True) = "#t"
   show (Boolean False) = "#f" 
   show (Id s) = s
+  show (Char e) = "#|" ++ [e]
+  show (Null) = "null"
   show (OpUnario "add1" asa) = "(add1 " ++ show asa ++ ")" 
   show (OpUnario "sub1" asa) = "(sub1 " ++ show asa ++ ")" 
   show (OpUnario "sqrt" asa) = "(sqrt " ++ show asa ++ ")" 
@@ -33,11 +39,16 @@ instance Show ASA where
   show (Fun i asa) = "(lambda (" ++ i  ++ ") " ++ show asa ++ ")" 
   show (AppFun asa1 asa2) =  "(" ++ show asa1 ++ " " ++ show asa2 ++ ")" 
   show (If asa1 asa2  asa3 ) = "(if " ++ show asa1 ++ " " ++ show asa2 ++ " " ++ show asa3 ++ ")"
+  show (String xs) =  "(string " ++ showS xs++ ")" 
+  show (Cons asa asa2) = "(cons " ++ show asa ++ " " ++ show asa2 ++ ")"  
 
 desugar :: SASA -> ASA
 desugar (NumS x) = Num x
 desugar (BooleanS b) = Boolean b
 desugar (IdS s) = Id s
+desugar (CharS c) = Char c 
+desugar (NullS) = Null
+desugar (StringS xs) = String xs
 desugar (Op1S f x) = OpUnario f (desugar x)
 desugar (Op2S "=" xs) = desugarBool "=" xs
 desugar (Op2S "<" xs) = desugarBool "<" xs
@@ -46,11 +57,18 @@ desugar (Op2S f [x]) = desugar x
 desugar (Op2S f (x:y:xs)) = desugarOpBinario f (OpBinario f (desugar x) (desugar y)) xs
 desugar (LetS "let" xs c) =  desugar $ AppFunS (FunS (map fst xs) c) (map snd xs)
 desugar (LetS "let*" xs c) = desugarLetStar xs c
-desugar (LetS "letrec" xs c) = desugar $ desugarLetRec xs c--desugar (LetS p (AppS (IdS "Y") (FunS p v)) c)
+desugar (LetS "letrec" xs c) = desugar $ desugarLetRec xs c
 desugar (FunS xs c) = curryAndDesugar xs c
 desugar (AppFunS f xs) = desugarAppFun f (reverse xs)
 desugar (IfS c t e) = If (desugar c) (desugar t) (desugar e)
-desugar (CondS xs e) = desugarCond xs e
+desugar (ConsS x [y]) = Cons (desugar x) (desugar y)
+desugar (ConsS x xs) = Cons (desugar x) (desugarList xs)
+desugar (ListS [x]) = Cons (desugar x) (Null)
+desugar (ListS (x:xs)) = Cons (desugar x) (desugarList xs)
+
+desugarList :: [SASA] -> ASA 
+desugarList [x] = Cons (desugar x) (Null)
+desugarList (x:xs) = Cons (desugar x) (desugarList xs)
 
 desugarBool :: String -> [SASA] -> ASA
 desugarBool _ [x] = Boolean True
@@ -79,5 +97,5 @@ desugarCond [(c,t)] e = If (desugar c) (desugar t) (desugar e)
 desugarCond ((c,t):xs) e = If (desugar c) (desugar t) (desugarCond xs e) 
 
 desugarLetRec :: [(String,SASA)] -> SASA -> SASA
-desugarLetRec [(p,v)] c =  (LetS "let" [(p,(AppFunS (IdS "Y") [(FunS [p] v)]))] c)
+desugarLetRec [(p,v)] c =  LetS "let" [(p,(AppFunS (IdS "Y") [(FunS [p] v)]))] c
 desugarLetRec ((p,v):xs) c = LetS "let" [(p,(AppFunS (IdS "Y") [(FunS [p] v)]))] (desugarLetRec xs c)
