@@ -17,6 +17,7 @@ data ASA = Num Double
         | Length ASA
         | Head ASA
         | Tail ASA 
+        | ListAppend ASA ASA
 
 instance Show ASA where
   show (Num x) = show x
@@ -47,7 +48,7 @@ instance Show ASA where
   show (Length asa) = "(length " ++ show asa ++ ")"
   show (Head asa) = "(head " ++ show asa ++ ")"
   show (Tail asa) = "(tail " ++ show asa ++ ")"
-
+  show (ListAppend asa1 asa2) = "(append " ++ show asa1 ++ " " ++ show asa2 ++ ")"
 
 desugar :: SASA -> ASA
 desugar (NumS x) = Num x
@@ -76,7 +77,14 @@ desugar (ListS (x:xs)) = Cons (desugar x) (desugarList xs)
 desugar (LengthS l) = Length (desugar l)
 desugar (HeadS h) = Head (desugar h)
 desugar (TailS t) = Tail (desugar t)
+desugar (ListAppendS [x]) = desugar x
+desugar (ListAppendS (x:xs)) =  append (desugar x) xs
 
+append :: ASA -> [SASA] ->ASA 
+append asa [] = asa 
+append (Cons h Null) (x:xs) = Cons h (append (desugar x) xs)
+append (Cons h x) xs = Cons h (append x xs) 
+append Null (x:xs) = append (desugar x) xs 
 
 desugarList :: [SASA] -> ASA 
 desugarList [x] = Cons (desugar x) (Null)
