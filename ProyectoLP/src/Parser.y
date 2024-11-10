@@ -47,6 +47,8 @@ import Data.List
       list              { TokenList}
       cons              { TokenCons}
       length            { TokenListLength}
+      head              { TokenHead}
+      tail              { TokenTail}
 %%
 
 {- Definición de la sintaxis concreta -}
@@ -66,6 +68,8 @@ SASA : num                             											{NumS $1}
     | '(' list args ')'                                     {ListS $3}
     | '(' cons SASA args ')'                                {ConsS $3 $4}
     | '(' length SASA ')'                                   {LengthS $3}
+    | '(' head SASA ')'                                     {HeadS $3}
+    | '(' tail SASA ')'                                     {TailS $3}
 
 
 OP1: add1 {"add1"}
@@ -126,6 +130,8 @@ data SASA = NumS Double
         | ListS [SASA]
         | ConsS SASA [SASA]
         | LengthS SASA
+        | HeadS SASA
+        | TailS SASA
        
 
 instance Show SASA where
@@ -160,6 +166,8 @@ instance Show SASA where
   show (ListS xs) = "(list " ++ showLista xs ++ ")" 
   show (ConsS sasa xs) = "(cons " ++ show sasa ++ " " ++ showLista xs ++ ")"
   show (LengthS sasa) = "(length " ++ show sasa ++ ")"
+  show (HeadS sasa) = "(head " ++ show sasa ++ ")"
+  show (TailS sasa) = "(tail " ++ show sasa ++ ")"
 
 showLista :: [SASA] -> String
 showLista [x] = show x
@@ -185,5 +193,7 @@ showChars (x:xs) = [x] ++  showChars xs
 showS :: [Char] -> String
 showS [x] = "#|" ++ [x]
 showS (x:xs) = "#|" ++ [x] ++ " " ++ showS xs
+
+
 
 }
