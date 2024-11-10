@@ -49,6 +49,7 @@ import Data.List
       length            { TokenListLength}
       head              { TokenHead}
       tail              { TokenTail}
+      append            { TokenListAppend }
 %%
 
 {- Definición de la sintaxis concreta -}
@@ -70,7 +71,7 @@ SASA : num                             											{NumS $1}
     | '(' length SASA ')'                                   {LengthS $3}
     | '(' head SASA ')'                                     {HeadS $3}
     | '(' tail SASA ')'                                     {TailS $3}
-
+    | '(' append args ')'                                   {ListAppendS $3}
 
 OP1: add1 {"add1"}
   | sub1  {"sub1"}
@@ -132,6 +133,7 @@ data SASA = NumS Double
         | LengthS SASA
         | HeadS SASA
         | TailS SASA
+        | ListAppendS [SASA]
        
 
 instance Show SASA where
@@ -168,6 +170,7 @@ instance Show SASA where
   show (LengthS sasa) = "(length " ++ show sasa ++ ")"
   show (HeadS sasa) = "(head " ++ show sasa ++ ")"
   show (TailS sasa) = "(tail " ++ show sasa ++ ")"
+  show (ListAppendS sasa) = "(append " ++ showLista sasa ++ ")"
 
 showLista :: [SASA] -> String
 showLista [x] = show x
