@@ -101,6 +101,8 @@ interp (AppFun f a) env = interp (cuerpoClosure exprFun) (sustitucion: ambienteC
 interp (If c t e) env = case bool(strict (interp c env)) of 
     True -> interp t env 
     False -> interp e env
+interp (Length l) env = NumV (lengthList l 0) 
+
 
 strict :: Value -> Value
 strict (NumV n) = NumV n
@@ -128,4 +130,10 @@ deleteMaybe _ (Just x) = x
 
 toString :: [Char] -> String -> String 
 toString [x] acc = [x] ++ acc 
-toString (x:xs) acc = toString ([x]++acc) xs  
+toString (x:xs) acc = toString ([x]++acc) xs 
+
+lengthList :: ASA -> Double -> Double
+lengthList Null acc = acc 
+lengthList (Cons h t) acc = case h of
+  (Cons (Cons h2 t2) t3) -> lengthList t3 (acc + 1) 
+  _ -> lengthList t (acc + 1) 
