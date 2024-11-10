@@ -46,6 +46,7 @@ import Data.List
       string            { TokenString } 
       list              { TokenList}
       cons              { TokenCons}
+      length            { TokenListLength}
 %%
 
 {- Definición de la sintaxis concreta -}
@@ -64,7 +65,9 @@ SASA : num                             											{NumS $1}
     | '(' string caracteres ')'                             {StringS $3}
     | '(' list args ')'                                     {ListS $3}
     | '(' cons SASA args ')'                                {ConsS $3 $4}
-   
+    | '(' length SASA ')'                                   {LengthS $3}
+
+
 OP1: add1 {"add1"}
   | sub1  {"sub1"}
   | sqrt  {"sqrt"}
@@ -95,10 +98,12 @@ encabezado: id 	{[$1]}
 	| id encabezado {$1:$2} 
 
 condiciones: '[' SASA SASA ']' 					{[($2, $3)]}
-	| '[' SASA SASA ']' condiciones		{($2,$3): $5}
+	| '[' SASA SASA ']' condiciones		    {($2,$3): $5}
 	
 caracteres : char   {[$1]}
   | char caracteres {$1:$2}
+
+ 
 
 {
 
@@ -120,7 +125,9 @@ data SASA = NumS Double
         | StringS [Char]
         | ListS [SASA]
         | ConsS SASA [SASA]
- 
+        | LengthS SASA
+       
+
 instance Show SASA where
   show (NumS x) = show x
   show (BooleanS True) = "#t"
@@ -152,6 +159,7 @@ instance Show SASA where
   show (StringS xs) =  "(string " ++ showS xs++ ")" 
   show (ListS xs) = "(list " ++ showLista xs ++ ")" 
   show (ConsS sasa xs) = "(cons " ++ show sasa ++ " " ++ showLista xs ++ ")"
+  show (LengthS sasa) = "(length " ++ show sasa ++ ")"
 
 showLista :: [SASA] -> String
 showLista [x] = show x
