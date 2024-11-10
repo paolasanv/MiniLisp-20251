@@ -36,6 +36,8 @@ data Token = TokenNum Double
           | TokenListNull
           | TokenCons
           | TokenListLength
+          | TokenHead
+          | TokenTail
 
 instance Show Token where
   show (TokenNum x) = show x
@@ -73,6 +75,8 @@ instance Show Token where
   show TokenListNull = "null"
   show TokenCons = "cons"
   show TokenListLength = "length"
+  show TokenHead = "head"
+  show TokenTail = "tail"
 
 lexer :: String -> [Token]
 lexer [] = []
@@ -111,6 +115,8 @@ lexer ('l':'i':'s':'t':xs) = TokenList : (lexer xs)
 lexer ('n':'u':'l':'l':xs) = TokenListNull : (lexer xs)
 lexer ('c':'o':'n':'s':xs) = TokenCons : (lexer xs)
 lexer ('l':'e':'n':'g':'t':'h':xs) = TokenListLength : (lexer xs)
+lexer ('h':'e':'a':'d':xs) = TokenHead : (lexer xs)
+lexer ('t':'a':'i':'l':xs) = TokenTail : (lexer xs)
 lexer (x:xs)
   |isAlpha x = lexVar (x:xs)
   |isDigit x = TokenNum (read a) : (lexer b)
