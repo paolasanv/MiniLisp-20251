@@ -15,6 +15,8 @@ data ASA = Num Double
         | String [Char]
         | Cons ASA ASA
         | Length ASA
+        | Head ASA
+        | Tail ASA 
 
 instance Show ASA where
   show (Num x) = show x
@@ -43,6 +45,8 @@ instance Show ASA where
   show (String xs) =  "(string " ++ showS xs++ ")" 
   show (Cons asa asa2) = "(cons " ++ show asa ++ " " ++ show asa2 ++ ")"  
   show (Length asa) = "(length " ++ show asa ++ ")"
+  show (Head asa) = "(head " ++ show asa ++ ")"
+  show (Tail asa) = "(tail " ++ show asa ++ ")"
 
 
 desugar :: SASA -> ASA
@@ -70,6 +74,9 @@ desugar (ConsS x xs) = Cons (desugar x) (desugarList xs)
 desugar (ListS [x]) = Cons (desugar x) (Null)
 desugar (ListS (x:xs)) = Cons (desugar x) (desugarList xs)
 desugar (LengthS l) = Length (desugar l)
+desugar (HeadS h) = Head (desugar h)
+desugar (TailS t) = Tail (desugar t)
+
 
 desugarList :: [SASA] -> ASA 
 desugarList [x] = Cons (desugar x) (Null)
