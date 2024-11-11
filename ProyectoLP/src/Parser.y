@@ -50,6 +50,7 @@ import Data.List
       head              { TokenHead}
       tail              { TokenTail}
       append            { TokenListAppend }
+      reverse           {TokenReverse}
 %%
 
 {- Definición de la sintaxis concreta -}
@@ -72,6 +73,7 @@ SASA : num                             											{NumS $1}
     | '(' head SASA ')'                                     {HeadS $3}
     | '(' tail SASA ')'                                     {TailS $3}
     | '(' append args ')'                                   {ListAppendS $3}
+    | '(' reverse SASA ')'                                  {ReverseS $3}
 
 OP1: add1 {"add1"}
   | sub1  {"sub1"}
@@ -134,6 +136,7 @@ data SASA = NumS Double
         | HeadS SASA
         | TailS SASA
         | ListAppendS [SASA]
+        | ReverseS SASA
        
 
 instance Show SASA where
@@ -171,6 +174,7 @@ instance Show SASA where
   show (HeadS sasa) = "(head " ++ show sasa ++ ")"
   show (TailS sasa) = "(tail " ++ show sasa ++ ")"
   show (ListAppendS sasa) = "(append " ++ showLista sasa ++ ")"
+  show (ReverseS sasa) = "(reverse " ++ show sasa ++ ")"
 
 showLista :: [SASA] -> String
 showLista [x] = show x
