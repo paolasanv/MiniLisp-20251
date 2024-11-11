@@ -39,6 +39,7 @@ data Token = TokenNum Double
           | TokenHead
           | TokenTail
           | TokenListAppend
+          | TokenReverse
 
 instance Show Token where
   show (TokenNum x) = show x
@@ -79,6 +80,7 @@ instance Show Token where
   show TokenHead = "head"
   show TokenTail = "tail"
   show TokenListAppend = "append"
+  show TokenReverse = "reverse"
 
 lexer :: String -> [Token]
 lexer [] = []
@@ -120,6 +122,7 @@ lexer ('l':'e':'n':'g':'t':'h':xs) = TokenListLength : (lexer xs)
 lexer ('h':'e':'a':'d':xs) = TokenHead : (lexer xs)
 lexer ('t':'a':'i':'l':xs) = TokenTail : (lexer xs)
 lexer ('a':'p':'p':'e':'n':'d':xs) = TokenListAppend : (lexer xs)
+lexer ('r':'e':'v':'e':'r':'s':'e':xs) = TokenReverse : (lexer xs)
 lexer (x:xs)
   |isAlpha x = lexVar (x:xs)
   |isDigit x = TokenNum (read a) : (lexer b)
@@ -149,4 +152,3 @@ lexVar s = (TokenId a) : lexer b
 
 isValid :: Char -> Bool
 isValid x  = if( (x `elem` ['-','_','¡','!','¿','?']) || (isAlpha x) || (isDigit x) ) then True else False
-
