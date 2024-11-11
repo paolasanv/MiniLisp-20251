@@ -18,6 +18,7 @@ data ASA = Num Double
         | Head ASA
         | Tail ASA 
         | ListAppend ASA ASA
+        | Reverse ASA
 
 instance Show ASA where
   show (Num x) = show x
@@ -49,6 +50,7 @@ instance Show ASA where
   show (Head asa) = "(head " ++ show asa ++ ")"
   show (Tail asa) = "(tail " ++ show asa ++ ")"
   show (ListAppend asa1 asa2) = "(append " ++ show asa1 ++ " " ++ show asa2 ++ ")"
+  show (Reverse asa) = "(reverse " ++ show asa ++ ")"
 
 desugar :: SASA -> ASA
 desugar (NumS x) = Num x
@@ -79,6 +81,11 @@ desugar (HeadS h) = Head (desugar h)
 desugar (TailS t) = Tail (desugar t)
 desugar (ListAppendS [x]) = desugar x
 desugar (ListAppendS (x:xs)) =  append (desugar x) xs
+desugar (ReverseS l) = reverseList (desugar l) Null
+
+reverseList :: ASA -> ASA -> ASA 
+reverseList Null acc = acc 
+reverseList (Cons a b) acc = reverseList b (Cons a acc)
 
 append :: ASA -> [SASA] ->ASA 
 append asa [] = asa 
