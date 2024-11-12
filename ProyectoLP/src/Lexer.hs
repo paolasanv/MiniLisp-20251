@@ -41,6 +41,7 @@ data Token = TokenNum Double
           | TokenListAppend
           | TokenReverse
           | TokenStrAppend
+          | TokenList2Str
 
 
 instance Show Token where
@@ -84,7 +85,7 @@ instance Show Token where
   show TokenListAppend = "append"
   show TokenReverse = "reverse"
   show TokenStrAppend = "string-append"
-
+  show TokenList2Str = "list->string"
 
 lexer :: String -> [Token]
 lexer [] = []
@@ -118,8 +119,10 @@ lexer ('c':'o':'n':'d':xs) = TokenCond : (lexer xs)
 lexer ('e':'l':'s':'e':xs) = TokenElse : (lexer xs)
 lexer ('#' : '|': x : xs) 
   |isAlpha x = (TokenChar x) : (lexer xs)
+  |isDigit x = (TokenChar x) : (lexer xs)
 lexer ('s':'t':'r':'i':'n':'g':'-':'a':'p':'p':'e':'n':'d':xs) = TokenStrAppend : (lexer xs) 
 lexer ('s':'t':'r':'i':'n':'g':xs) = TokenString : (lexer xs)
+lexer ('l':'i':'s':'t':'-':'>':'s':'t':'r':'i':'n':'g':xs) = TokenList2Str : (lexer xs)
 lexer ('l':'i':'s':'t':xs) = TokenList : (lexer xs)
 lexer ('n':'u':'l':'l':xs) = TokenListNull : (lexer xs)
 lexer ('c':'o':'n':'s':xs) = TokenCons : (lexer xs)
@@ -132,7 +135,6 @@ lexer (x:xs)
   |isAlpha x = lexVar (x:xs)
   |isDigit x = TokenNum (read a) : (lexer b)
     where(a,b) = doubleSpan (x:xs) 
-  
 lexer ('-':y:ys)
   | isDigit y = TokenNum (read ('-':c)) : (lexer d)
     where (c,d) = doubleSpan (y:ys) 
