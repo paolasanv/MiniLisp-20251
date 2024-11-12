@@ -46,7 +46,7 @@ interp (Boolean b) env = BooleanV b
 interp (Id s) env =  deleteMaybe (error "Varible libre") (lookup s env)
 interp (Char c) env = CharV c
 interp (Null) env = NullV
-interp (String xs) env = StringV (toString xs [])
+interp (String xs) env = StringV xs
 interp (Cons h t) env = ConsV (interp h env) (interp t env) 
 interp (OpUnario "add1" expr) env = NumV (num (strict (interp expr env)) + 1) 
 interp (OpUnario "sub1" expr) env = NumV (num (strict (interp expr env)) - 1) 
@@ -119,6 +119,7 @@ strict (NullV) = NullV
 strict (StringV s) = StringV s    
 strict (ConsV h t) = ConsV h t
 
+
 cuerpoClosure :: Value -> ASA
 cuerpoClosure (ClosureV _ c _) = c
 
@@ -131,10 +132,6 @@ paramClosure (ClosureV p _ _) = p
 deleteMaybe :: a -> Maybe a -> a
 deleteMaybe d Nothing = d
 deleteMaybe _ (Just x) = x 
-
-toString :: [Char] -> String -> String 
-toString [x] acc = [x] ++ acc 
-toString (x:xs) acc = toString ([x]++acc) xs 
 
 lengthList :: ASA -> Double -> Double
 lengthList Null acc = acc 
