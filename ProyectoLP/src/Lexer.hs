@@ -40,6 +40,8 @@ data Token = TokenNum Double
           | TokenTail
           | TokenListAppend
           | TokenReverse
+          | TokenStrAppend
+
 
 instance Show Token where
   show (TokenNum x) = show x
@@ -81,6 +83,8 @@ instance Show Token where
   show TokenTail = "tail"
   show TokenListAppend = "append"
   show TokenReverse = "reverse"
+  show TokenStrAppend = "string-append"
+
 
 lexer :: String -> [Token]
 lexer [] = []
@@ -114,6 +118,7 @@ lexer ('c':'o':'n':'d':xs) = TokenCond : (lexer xs)
 lexer ('e':'l':'s':'e':xs) = TokenElse : (lexer xs)
 lexer ('#' : '|': x : xs) 
   |isAlpha x = (TokenChar x) : (lexer xs)
+lexer ('s':'t':'r':'i':'n':'g':'-':'a':'p':'p':'e':'n':'d':xs) = TokenStrAppend : (lexer xs) 
 lexer ('s':'t':'r':'i':'n':'g':xs) = TokenString : (lexer xs)
 lexer ('l':'i':'s':'t':xs) = TokenList : (lexer xs)
 lexer ('n':'u':'l':'l':xs) = TokenListNull : (lexer xs)
@@ -131,7 +136,7 @@ lexer (x:xs)
 lexer ('-':y:ys)
   | isDigit y = TokenNum (read ('-':c)) : (lexer d)
     where (c,d) = doubleSpan (y:ys) 
-lexer (_:xs) = error "¡Error! Símbolo no válido"
+lexer (_:xs) = error "Símbolo no válido/Error de sintaxis"
 
 doubleSpan :: String -> (String,String)
 doubleSpan xs = if null siguientesDigitos then (primerosDigitos,resto1)
