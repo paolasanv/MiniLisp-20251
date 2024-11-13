@@ -15,12 +15,6 @@ data ASA = Num Double
         | String String
         | Cons ASA ASA
         | Length ASA
-        | Head ASA
-        | Tail ASA 
-        | ListAppend ASA ASA
-        | Reverse ASA
-        | StrAppend ASA
-        | List2Str ASA 
 
 instance Show ASA where
   show (Num x) = show x
@@ -49,12 +43,6 @@ instance Show ASA where
   show (String xs) =  "(string " ++ showS xs++ ")" 
   show (Cons asa asa2) = "(cons " ++ show asa ++ " " ++ show asa2 ++ ")"  
   show (Length asa) = "(length " ++ show asa ++ ")"
-  show (Head asa) = "(head " ++ show asa ++ ")"
-  show (Tail asa) = "(tail " ++ show asa ++ ")"
-  show (ListAppend asa1 asa2) = "(append " ++ show asa1 ++ " " ++ show asa2 ++ ")"
-  show (Reverse asa) = "(reverse " ++ show asa ++ ")"
-  show (StrAppend asa) = "(string-append " ++ show asa ++ ")"
-  show (List2Str asa) = "(list->string " ++ show asa ++ ")"
 
 desugar :: SASA -> ASA
 desugar (NumS x) = Num x
@@ -80,21 +68,20 @@ desugar (ConsS x [y]) = Cons (desugar x) (desugar y)
 desugar (ConsS x xs) = Cons (desugar x) (desugarList xs)
 desugar (ListS [x]) = Cons (desugar x) (Null)
 desugar (ListS (x:xs)) = Cons (desugar x) (desugarList xs)
-desugar (LengthS l) = Length (desugar l)
-desugar (HeadS h) = Head (desugar h)
-desugar (TailS t) = Tail (desugar t)
-desugar (ListAppendS [x]) = case desugar x of 
+desugar (LengthS l)  = Num (lengthList (desugar l) 0) 
+desugar (HeadS h) = case (desugar h) of
+   (Cons a b) -> (Cons a b)
+   (Null) -> error "¡Error! Lista vacía"
+desugar (TailS t) = case (desugar t) of
+  (Cons a b) -> b
+  (Null) -> error "¡Error! Lista vacía"
+desugar (ListAppendS [x]) = case (desugar x) of 
   (Cons a b)-> (Cons a b)
   _ -> error "Se esperaba una lista"
 desugar (ListAppendS (x:xs)) =  append (desugar x) xs
 desugar (ReverseS l) = reverseList (desugar l) Null 
 desugar (StrAppendS xs) = String (desugarStrApp xs []) 
 desugar (List2StrS l) = String (listToStr (desugar l) [])
-
-listToStr :: ASA -> String -> String
-listToStr (Cons (Char a) Null) acc =  acc ++ [a]
-listToStr (Cons (Char a) b) acc = listToStr b (acc++[a]) 
-listToStr _ acc = error "La lista debe contener unicamente caracteres"
 
 desugarStrApp :: [SASA] -> String -> String 
 desugarStrApp [x] acc = case x of 
@@ -152,3 +139,14 @@ append asa [] = asa
 append (Cons h Null) (x:xs) = Cons h (append (desugar x) xs)
 append (Cons h x) xs = Cons h (append x xs) 
 append Null (x:xs) = append (desugar x) xs 
+
+lengthList :: ASA -> Double -> Double
+lengthList Null acc = acc 
+lengthList (Cons h t) acc = case h of
+  (Cons (Cons h2 t2) t3) -> lengthList t3 (acc + 1) 
+  _ -> lengthList t (acc + 1) 
+
+listToStr :: ASA -> String -> String
+listToStr (Cons (Char a) Null) acc =  acc ++ [a]
+listToStr (Cons (Char a) b) acc = listToStr b (acc++[a]) 
+listToStr _ acc = error "La lista debe contener unicamente caracteres"
