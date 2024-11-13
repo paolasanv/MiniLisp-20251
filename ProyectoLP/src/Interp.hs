@@ -101,13 +101,6 @@ interp (AppFun f a) env = interp (cuerpoClosure exprFun) (sustitucion: ambienteC
 interp (If c t e) env = case bool(strict (interp c env)) of 
     True -> interp t env 
     False -> interp e env
-interp (Length l) env = NumV (lengthList l 0) 
-interp (Head h) env = case h of 
-  Null -> error "¡Error! Lista vacía"
-  (Cons a b) -> interp a env
-interp (Tail t) env = case t of
-  Null -> error "¡Error! Lista vacía"
-  (Cons a b) -> interp b env 
 
 strict :: Value -> Value
 strict (NumV n) = NumV n
@@ -118,7 +111,6 @@ strict (CharV c) = CharV c
 strict (NullV) = NullV 
 strict (StringV s) = StringV s    
 strict (ConsV h t) = ConsV h t
-
 
 cuerpoClosure :: Value -> ASA
 cuerpoClosure (ClosureV _ c _) = c
@@ -132,9 +124,3 @@ paramClosure (ClosureV p _ _) = p
 deleteMaybe :: a -> Maybe a -> a
 deleteMaybe d Nothing = d
 deleteMaybe _ (Just x) = x 
-
-lengthList :: ASA -> Double -> Double
-lengthList Null acc = acc 
-lengthList (Cons h t) acc = case h of
-  (Cons (Cons h2 t2) t3) -> lengthList t3 (acc + 1) 
-  _ -> lengthList t (acc + 1) 
