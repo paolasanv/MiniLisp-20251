@@ -20,6 +20,7 @@ data ASA = Num Double
         | ListAppend ASA ASA
         | Reverse ASA
         | StrAppend ASA
+        | List2Str ASA 
 
 instance Show ASA where
   show (Num x) = show x
@@ -53,6 +54,7 @@ instance Show ASA where
   show (ListAppend asa1 asa2) = "(append " ++ show asa1 ++ " " ++ show asa2 ++ ")"
   show (Reverse asa) = "(reverse " ++ show asa ++ ")"
   show (StrAppend asa) = "(string-append " ++ show asa ++ ")"
+  show (List2Str asa) = "(list->string " ++ show asa ++ ")"
 
 desugar :: SASA -> ASA
 desugar (NumS x) = Num x
@@ -87,7 +89,12 @@ desugar (ListAppendS [x]) = case desugar x of
 desugar (ListAppendS (x:xs)) =  append (desugar x) xs
 desugar (ReverseS l) = reverseList (desugar l) Null 
 desugar (StrAppendS xs) = String (desugarStrApp xs []) 
+desugar (List2StrS l) = String (listToStr (desugar l) [])
 
+listToStr :: ASA -> String -> String
+listToStr (Cons (Char a) Null) acc =  acc ++ [a]
+listToStr (Cons (Char a) b) acc = listToStr b (acc++[a]) 
+listToStr _ acc = error "La lista debe contener unicamente caracteres"
 
 desugarStrApp :: [SASA] -> String -> String 
 desugarStrApp [x] acc = case x of 
@@ -145,4 +152,3 @@ append asa [] = asa
 append (Cons h Null) (x:xs) = Cons h (append (desugar x) xs)
 append (Cons h x) xs = Cons h (append x xs) 
 append Null (x:xs) = append (desugar x) xs 
-
