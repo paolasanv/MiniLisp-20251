@@ -42,6 +42,7 @@ data Token = TokenNum Double
           | TokenReverse
           | TokenStrAppend
           | TokenList2Str
+          | TokenStrRef
 
 
 instance Show Token where
@@ -86,6 +87,7 @@ instance Show Token where
   show TokenReverse = "reverse"
   show TokenStrAppend = "string-append"
   show TokenList2Str = "list->string"
+  show TokenStrRef = "string-ref"
 
 lexer :: String -> [Token]
 lexer [] = []
@@ -120,6 +122,7 @@ lexer ('e':'l':'s':'e':xs) = TokenElse : (lexer xs)
 lexer ('#' : '|': x : xs) 
   |isAlpha x = (TokenChar x) : (lexer xs)
   |isDigit x = (TokenChar x) : (lexer xs)
+lexer ('s':'t':'r':'i':'n':'g':'-':'r':'e':'f':xs) = TokenStrRef : (lexer xs)
 lexer ('s':'t':'r':'i':'n':'g':'-':'a':'p':'p':'e':'n':'d':xs) = TokenStrAppend : (lexer xs) 
 lexer ('s':'t':'r':'i':'n':'g':xs) = TokenString : (lexer xs)
 lexer ('l':'i':'s':'t':'-':'>':'s':'t':'r':'i':'n':'g':xs) = TokenList2Str : (lexer xs)
