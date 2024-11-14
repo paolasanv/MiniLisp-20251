@@ -101,6 +101,7 @@ interp (AppFun f a) env = interp (cuerpoClosure exprFun) (sustitucion: ambienteC
 interp (If c t e) env = case bool(strict (interp c env)) of 
     True -> interp t env 
     False -> interp e env
+interp (Filter f l) env = interpFilter f l env
 
 strict :: Value -> Value
 strict (NumV n) = NumV n
@@ -124,3 +125,12 @@ paramClosure (ClosureV p _ _) = p
 deleteMaybe :: a -> Maybe a -> a
 deleteMaybe d Nothing = d
 deleteMaybe _ (Just x) = x 
+
+interpFilter :: ASA -> ASA -> Env -> Value
+interpFilter f Null env = NullV
+interpFilter f (Cons a Null) env = case bool $ strict (interp (AppFun f a) env) of
+  True -> ConsV (interp a env) NullV
+  False -> NullV
+interpFilter f (Cons a b) env = case bool $ strict(interp (AppFun f a) env) of
+  True -> ConsV (interp a env) (interpFilter f b env)
+  False -> (interpFilter f b env)
