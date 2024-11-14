@@ -54,6 +54,8 @@ import Data.List
       strAppend         { TokenStrAppend}
       list2str          { TokenList2Str}
       stringref         { TokenStrRef}
+      map               { TokenMap}
+      filter            { TokenFilter}
 %%
 
 {- Definición de la sintaxis concreta -}
@@ -80,6 +82,8 @@ SASA : num                             											{NumS $1}
     | '(' strAppend args ')'                                {StrAppendS $3} 
     | '(' list2str SASA ')'                                 {List2StrS $3}
     | '(' stringref SASA SASA ')'                           {StringRefS $3 $4}
+    | '(' map SASA SASA ')'                                 {MapS $3 $4}
+    | '(' filter SASA SASA ')'                              {FilterS $3 $4}
 
 OP1: add1 {"add1"}
   | sub1  {"sub1"}
@@ -147,6 +151,8 @@ data SASA = NumS Double
         | StrAppendS [SASA]
         | List2StrS SASA
         | StringRefS SASA SASA
+        | MapS SASA SASA
+        | FilterS SASA SASA
        
 
 instance Show SASA where
@@ -188,6 +194,8 @@ instance Show SASA where
   show (StrAppendS xs) = "(string-append " ++ showLista xs ++ ")"
   show (List2StrS sasa) = "(string->list " ++ show sasa ++ ")"
   show (StringRefS sasa1 sasa2) = "(string-ref " ++ show sasa1 ++ " " ++ show sasa2 ++ ")"
+  show (MapS sasa1 sasa2) = "(map " ++ show sasa1 ++ " " ++ show sasa2 ++ ")"
+  show (FilterS sasa1 sasa2) = "(filter " ++ show sasa1 ++ " " ++ show sasa2 ++ ")"
 
 showLista :: [SASA] -> String
 showLista [x] = show x
@@ -217,3 +225,4 @@ showS (x:xs) = "#|" ++ [x] ++ " " ++ showS xs
 
 
 }
+
