@@ -53,6 +53,7 @@ import Data.List
       reverse           { TokenReverse}
       strAppend         { TokenStrAppend}
       list2str          { TokenList2Str}
+      stringref         { TokenStrRef}
 %%
 
 {- Definición de la sintaxis concreta -}
@@ -78,6 +79,7 @@ SASA : num                             											{NumS $1}
     | '(' reverse SASA ')'                                  {ReverseS $3}
     | '(' strAppend args ')'                                {StrAppendS $3} 
     | '(' list2str SASA ')'                                 {List2StrS $3}
+    | '(' stringref SASA SASA ')'                           {StringRefS $3 $4}
 
 OP1: add1 {"add1"}
   | sub1  {"sub1"}
@@ -144,6 +146,7 @@ data SASA = NumS Double
         | ReverseS SASA
         | StrAppendS [SASA]
         | List2StrS SASA
+        | StringRefS SASA SASA
        
 
 instance Show SASA where
@@ -184,6 +187,7 @@ instance Show SASA where
   show (ReverseS sasa) = "(reverse " ++ show sasa ++ ")"
   show (StrAppendS xs) = "(string-append " ++ showLista xs ++ ")"
   show (List2StrS sasa) = "(string->list " ++ show sasa ++ ")"
+  show (StringRefS sasa1 sasa2) = "(string-ref " ++ show sasa1 ++ " " ++ show sasa2 ++ ")"
 
 showLista :: [SASA] -> String
 showLista [x] = show x
