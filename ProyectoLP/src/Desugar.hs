@@ -14,6 +14,7 @@ data ASA = Num Double
         | If ASA ASA ASA
         | String String
         | Cons ASA ASA
+        | Filter ASA ASA
 
 instance Show ASA where
   show (Num x) = show x
@@ -84,7 +85,14 @@ desugar (StringRefS l n) = charAt s m
       where 
         (String s) = (desugar l) 
         (Num m) = (desugar n)
+desugar (MapS f l) = mapList (desugar f) (desugar l)
+desugar (FilterS f l) = Filter (desugar f) (desugar l)
 
+mapList :: ASA -> ASA -> ASA 
+mapList f Null = Null 
+mapList f (Cons a Null) = (Cons (AppFun f a) Null)  
+mapList f (Cons a b) = (Cons (AppFun f a) (mapList f b))  
+   
 charAt :: String -> Double -> ASA 
 charAt _ n | n < 0 = error "El número no puede ser negativo"
 charAt [] n = error "El número es mayor al tamaño de la cadena"
