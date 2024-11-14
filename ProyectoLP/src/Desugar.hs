@@ -14,7 +14,6 @@ data ASA = Num Double
         | If ASA ASA ASA
         | String String
         | Cons ASA ASA
-        | Length ASA
 
 instance Show ASA where
   show (Num x) = show x
@@ -42,7 +41,6 @@ instance Show ASA where
   show (If asa1 asa2  asa3 ) = "(if " ++ show asa1 ++ " " ++ show asa2 ++ " " ++ show asa3 ++ ")"
   show (String xs) =  "(string " ++ showS xs++ ")" 
   show (Cons asa asa2) = "(cons " ++ show asa ++ " " ++ show asa2 ++ ")"  
-  show (Length asa) = "(length " ++ show asa ++ ")"
 
 desugar :: SASA -> ASA
 desugar (NumS x) = Num x
@@ -82,7 +80,17 @@ desugar (ListAppendS (x:xs)) =  append (desugar x) xs
 desugar (ReverseS l) = reverseList (desugar l) Null 
 desugar (StrAppendS xs) = String (desugarStrApp xs []) 
 desugar (List2StrS l) = String (listToStr (desugar l) [])
+desugar (StringRefS l n) = charAt s m 
+      where 
+        (String s) = (desugar l) 
+        (Num m) = (desugar n)
 
+charAt :: String -> Double -> ASA 
+charAt _ n | n < 0 = error "El número no puede ser negativo"
+charAt [] n = error "El número es mayor al tamaño de la cadena"
+charAt l 0 = Char (head l) 
+charAt (x:xs) n = charAt xs (n-1) 
+ 
 desugarStrApp :: [SASA] -> String -> String 
 desugarStrApp [x] acc = case x of 
   (StringS s) -> acc ++ (toString s [])
