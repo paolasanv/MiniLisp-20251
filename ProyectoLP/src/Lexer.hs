@@ -43,7 +43,8 @@ data Token = TokenNum Double
           | TokenStrAppend
           | TokenList2Str
           | TokenStrRef
-
+          | TokenMap
+          | TokenFilter
 
 instance Show Token where
   show (TokenNum x) = show x
@@ -88,6 +89,8 @@ instance Show Token where
   show TokenStrAppend = "string-append"
   show TokenList2Str = "list->string"
   show TokenStrRef = "string-ref"
+  show TokenMap = "map"
+  show TokenFilter = "filter"
 
 lexer :: String -> [Token]
 lexer [] = []
@@ -134,6 +137,8 @@ lexer ('h':'e':'a':'d':xs) = TokenHead : (lexer xs)
 lexer ('t':'a':'i':'l':xs) = TokenTail : (lexer xs)
 lexer ('a':'p':'p':'e':'n':'d':xs) = TokenListAppend : (lexer xs)
 lexer ('r':'e':'v':'e':'r':'s':'e':xs) = TokenReverse : (lexer xs)
+lexer ('m':'a':'p':xs) = TokenMap : (lexer xs)
+lexer ('f':'i':'l':'t':'e':'r':xs) = TokenFilter : (lexer xs)
 lexer (x:xs)
   |isAlpha x = lexVar (x:xs)
   |isDigit x = TokenNum (read a) : (lexer b)
