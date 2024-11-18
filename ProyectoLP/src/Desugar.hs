@@ -6,17 +6,24 @@ data ASA = Num Double
         | Boolean Bool
         | Id String
         | Char Char 
+        | String String
         | Null
         | OpUnario String ASA
         | OpBinario String ASA ASA
         | Fun String ASA
         | AppFun ASA ASA
         | If ASA ASA ASA
-        | String String
-        | Cons ASA ASA
-        | Filter ASA ASA
+        | StrAppend [ASA]
         | StringRef ASA ASA
-
+        | Cons ASA ASA
+        | Length ASA
+        | Head ASA
+        | Tail ASA
+        | ListAppend [ASA]
+        | Reverse ASA
+        | List2Str ASA
+        | Filter ASA ASA
+   
 instance Show ASA where
   show (Num x) = show x
   show (Boolean True) = "#t"
@@ -68,36 +75,25 @@ desugar (ConsS x [y]) = Cons (desugar x) (desugar y)
 desugar (ConsS x xs) = Cons (desugar x) (desugarList xs)
 desugar (ListS [x]) = Cons (desugar x) (Null)
 desugar (ListS (x:xs)) = Cons (desugar x) (desugarList xs)
-desugar (LengthS l)  = Num (lengthList (desugar l) 0) 
-desugar (HeadS h) = case (desugar h) of
-   (Cons a b) -> (Cons a b)
-   (Null) -> error "¡Error! Lista vacía"
-desugar (TailS t) = case (desugar t) of
-  (Cons a b) -> b
-  (Null) -> error "¡Error! Lista vacía"
-desugar (ListAppendS [x]) = case (desugar x) of 
-  (Cons a b)-> (Cons a b)
-  _ -> error "Se esperaba una lista"
-desugar (ListAppendS (x:xs)) =  append (desugar x) xs
-desugar (ReverseS l) = reverseList (desugar l) Null 
-desugar (StrAppendS xs) = String (strApp xs []) 
-desugar (List2StrS l) = String (listToStr (desugar l) [])
+desugar (LengthS l)  = Length (desugar l)
+desugar (HeadS l) = Head (desugar l) 
+desugar (TailS l) = Tail (desugar l) 
+desugar (ListAppendS xs) = ListAppend (desugarListSASA xs []) 
+desugar (ReverseS l) = Reverse (desugar l) 
+desugar (StrAppendS xs) = StrAppend (desugarListSASA xs []) 
+desugar (List2StrS l) = List2Str (desugar l)
 desugar (StringRefS c n) = StringRef (desugar c) (desugar n)
+desugar (MapS f l) = desugarMap (desugar f) (desugar l)
 desugar (FilterS f l) = Filter (desugar f) (desugar l)
 
-mapList :: ASA -> ASA -> ASA 
-mapList f Null = Null 
-mapList f (Cons a Null) = (Cons (AppFun f a) Null)  
-mapList f (Cons a b) = (Cons (AppFun f a) (mapList f b))  
+desugarMap :: ASA -> ASA -> ASA 
+desugarMap f Null = Null 
+desugarMap f (Cons a Null) = (Cons (AppFun f a) Null)  
+desugarMap f (Cons a b) = (Cons (AppFun f a) (desugarMap f b))  
    
-
-strApp :: [SASA] -> String -> String 
-strApp [x] acc = case x of 
-  (StringS s) -> acc ++ s
-  _ -> error "Se esperaba una cadena"
-strApp (x:xs) acc = case x of
-  (StringS s) -> strApp xs (acc ++ s)
-  _ -> error "Se esperaba una cadena"
+desugarListSASA :: [SASA] -> [ASA]-> [ASA] 
+desugarListSASA [] acc = acc    
+desugarListSASA (x:xs) acc = desugarListSASA xs (acc ++ [desugar x])
 
 desugarList :: [SASA] -> ASA 
 desugarList [x] = Cons (desugar x) (Null)
@@ -132,25 +128,3 @@ desugarCond ((c,t):xs) e = If (desugar c) (desugar t) (desugarCond xs e)
 desugarLetRec :: [(String,SASA)] -> SASA -> SASA
 desugarLetRec [(p,v)] c =  LetS "let" [(p,(AppFunS (IdS "Y") [(FunS [p] v)]))] c
 desugarLetRec ((p,v):xs) c = LetS "let" [(p,(AppFunS (IdS "Y") [(FunS [p] v)]))] (desugarLetRec xs c)
-
-reverseList :: ASA -> ASA -> ASA 
-reverseList Null acc = acc 
-reverseList (Cons a b) acc = reverseList b (Cons a acc)
-reverseList _ acc = error "Se esperaba una lista"
-
-append :: ASA -> [SASA] ->ASA --Solo deberia recibir listas 
-append asa [] = asa 
-append (Cons h Null) (x:xs) = Cons h (append (desugar x) xs)
-append (Cons h x) xs = Cons h (append x xs) 
-append Null (x:xs) = append (desugar x) xs 
-
-lengthList :: ASA -> Double -> Double
-lengthList Null acc = acc 
-lengthList (Cons h t) acc = case h of
-  (Cons (Cons h2 t2) t3) -> lengthList t3 (acc + 1) 
-  _ -> lengthList t (acc + 1) 
-
-listToStr :: ASA -> String -> String
-listToStr (Cons (Char a) Null) acc =  acc ++ [a]
-listToStr (Cons (Char a) b) acc = listToStr b (acc++[a]) 
-listToStr _ acc = error "La lista debe contener unicamente caracteres"
