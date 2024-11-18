@@ -120,8 +120,6 @@ condiciones: '[' SASA SASA ']' 					{[($2, $3)]}
 caracteres : char   {[$1]}
   | char caracteres {$1:$2}
 
-{-l : caracteres {[$1]}
-  | caracteres l {$1:$2}-}
  
 {
 
@@ -140,7 +138,7 @@ data SASA = NumS Double
         | AppFunS SASA [SASA]
         | IfS SASA SASA SASA
         | CondS [(SASA,SASA)] SASA
-        | StringS [Char]
+        | StringS String
         | ListS [SASA]
         | ConsS SASA [SASA]
         | LengthS SASA
