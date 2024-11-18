@@ -130,6 +130,7 @@ data SASA = NumS Double
         | BooleanS Bool
         | IdS String
         | CharS Char
+        | StringS String
         | NullS
         | Op1S String SASA
         | Op2S String [SASA]
@@ -138,7 +139,8 @@ data SASA = NumS Double
         | AppFunS SASA [SASA]
         | IfS SASA SASA SASA
         | CondS [(SASA,SASA)] SASA
-        | StringS String
+        | StrAppendS [SASA]
+        | StringRefS SASA SASA
         | ListS [SASA]
         | ConsS SASA [SASA]
         | LengthS SASA
@@ -146,9 +148,7 @@ data SASA = NumS Double
         | TailS SASA
         | ListAppendS [SASA]
         | ReverseS SASA
-        | StrAppendS [SASA]
         | List2StrS SASA
-        | StringRefS SASA SASA
         | MapS SASA SASA
         | FilterS SASA SASA
        
@@ -223,4 +223,3 @@ showS (x:xs) = "#|" ++ [x] ++ " " ++ showS xs
 
 
 }
-
