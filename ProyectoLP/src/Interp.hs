@@ -102,6 +102,7 @@ interp (If c t e) env = case bool(strict (interp c env)) of
     True -> interp t env 
     False -> interp e env
 interp (Filter f l) env = interpFilter f l env
+interp (StringRef (String c) n) env = CharV $ charAt c  (num(interp n env))
 
 strict :: Value -> Value
 strict (NumV n) = NumV n
@@ -134,3 +135,9 @@ interpFilter f (Cons a Null) env = case bool $ strict (interp (AppFun f a) env) 
 interpFilter f (Cons a b) env = case bool $ strict(interp (AppFun f a) env) of
   True -> ConsV (interp a env) (interpFilter f b env)
   False -> (interpFilter f b env)
+
+charAt :: String -> Double -> Char 
+charAt _ n | n < 0 = error "El número no puede ser negativo"
+charAt [] n = error "El número es mayor al tamaño de la cadena"
+charAt l 0 =  head l 
+charAt (x:xs) n = charAt xs (n-1) 
