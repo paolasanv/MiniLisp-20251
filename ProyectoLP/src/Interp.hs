@@ -101,6 +101,17 @@ interp (AppFun f a) env = interp (cuerpoClosure exprFun) (sustitucion: ambienteC
 interp (If c t e) env = case bool(strict (interp c env)) of 
     True -> interp t env 
     False -> interp e env
+interp (Length l) env = NumV (lengthList l 0)   
+interp (Head l) env = case l of
+   (Cons a b) -> interp a env
+   (Null) -> error "¡Error! Lista vacía"
+interp (Tail l) env = case l of
+  (Cons a b) -> interp b env
+  (Null) -> error "¡Error! Lista vacía"   
+interp (ListAppend (x:xs)) env = interp (append x xs) env
+interp (Reverse l) env = interp (reverseList l Null ) env
+interp (StrAppend s) env = StringV (strApp s []) 
+interp (List2Str l) env = StringV (listToStr l [])
 interp (Filter f l) env = interpFilter f l env
 interp (StringRef (String c) n) env = CharV $ charAt c  (num(interp n env))
 
@@ -141,3 +152,34 @@ charAt _ n | n < 0 = error "El número no puede ser negativo"
 charAt [] n = error "El número es mayor al tamaño de la cadena"
 charAt l 0 =  head l 
 charAt (x:xs) n = charAt xs (n-1) 
+
+lengthList :: ASA -> Double -> Double
+lengthList Null acc = acc 
+lengthList (Cons h t) acc = case h of
+  (Cons (Cons h2 t2) t3) -> lengthList t3 (acc + 1) 
+  _ -> lengthList t (acc + 1) 
+
+append :: ASA -> [ASA] ->ASA --Solo deberia recibir listas 
+append asa [] = asa 
+append (Cons h Null) (x:xs) = Cons h (append x xs)
+append (Cons h x) xs = Cons h (append x xs) 
+append Null (x:xs) = append x xs 
+
+reverseList :: ASA -> ASA -> ASA 
+reverseList Null acc = acc 
+reverseList (Cons a b) acc = reverseList b (Cons a acc)
+reverseList _ acc = error "Se esperaba una lista"
+
+strApp :: [ASA] -> String -> String 
+strApp [x] acc = case x of 
+  (String s) -> acc ++ s
+  _ -> error "Se esperaba una cadena"
+strApp (x:xs) acc = case x of
+  (String s) -> strApp xs (acc ++ s)
+  _ -> error "Se esperaba una cadena"
+
+listToStr :: ASA -> String -> String
+listToStr Null acc = acc 
+listToStr (Cons (Char a) Null) acc =  acc ++ [a]
+listToStr (Cons (Char a) b) acc = listToStr b (acc++[a]) 
+listToStr _ acc = error "La lista debe contener unicamente caracteres"
