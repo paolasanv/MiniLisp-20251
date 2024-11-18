@@ -15,6 +15,7 @@ data ASA = Num Double
         | String String
         | Cons ASA ASA
         | Filter ASA ASA
+        | StringRef ASA ASA
 
 instance Show ASA where
   show (Num x) = show x
@@ -49,7 +50,7 @@ desugar (BooleanS b) = Boolean b
 desugar (IdS s) = Id s
 desugar (CharS c) = Char c 
 desugar (NullS) = Null
-desugar (StringS xs) = String (toString xs [])
+desugar (StringS xs) = String xs 
 desugar (Op1S f x) = OpUnario f (desugar x)
 desugar (Op2S "=" xs) = desugarBool "=" xs
 desugar (Op2S "<" xs) = desugarBool "<" xs
@@ -79,13 +80,9 @@ desugar (ListAppendS [x]) = case (desugar x) of
   _ -> error "Se esperaba una lista"
 desugar (ListAppendS (x:xs)) =  append (desugar x) xs
 desugar (ReverseS l) = reverseList (desugar l) Null 
-desugar (StrAppendS xs) = String (desugarStrApp xs []) 
+desugar (StrAppendS xs) = String (strApp xs []) 
 desugar (List2StrS l) = String (listToStr (desugar l) [])
-desugar (StringRefS l n) = charAt s m 
-      where 
-        (String s) = (desugar l) 
-        (Num m) = (desugar n)
-desugar (MapS f l) = mapList (desugar f) (desugar l)
+desugar (StringRefS c n) = StringRef (desugar c) (desugar n)
 desugar (FilterS f l) = Filter (desugar f) (desugar l)
 
 mapList :: ASA -> ASA -> ASA 
@@ -93,18 +90,13 @@ mapList f Null = Null
 mapList f (Cons a Null) = (Cons (AppFun f a) Null)  
 mapList f (Cons a b) = (Cons (AppFun f a) (mapList f b))  
    
-charAt :: String -> Double -> ASA 
-charAt _ n | n < 0 = error "El número no puede ser negativo"
-charAt [] n = error "El número es mayor al tamaño de la cadena"
-charAt l 0 = Char (head l) 
-charAt (x:xs) n = charAt xs (n-1) 
- 
-desugarStrApp :: [SASA] -> String -> String 
-desugarStrApp [x] acc = case x of 
-  (StringS s) -> acc ++ (toString s [])
+
+strApp :: [SASA] -> String -> String 
+strApp [x] acc = case x of 
+  (StringS s) -> acc ++ s
   _ -> error "Se esperaba una cadena"
-desugarStrApp (x:xs) acc = case x of
-  (StringS s) -> desugarStrApp xs (acc ++ (toString s []))
+strApp (x:xs) acc = case x of
+  (StringS s) -> strApp xs (acc ++ s)
   _ -> error "Se esperaba una cadena"
 
 desugarList :: [SASA] -> ASA 
@@ -140,10 +132,6 @@ desugarCond ((c,t):xs) e = If (desugar c) (desugar t) (desugarCond xs e)
 desugarLetRec :: [(String,SASA)] -> SASA -> SASA
 desugarLetRec [(p,v)] c =  LetS "let" [(p,(AppFunS (IdS "Y") [(FunS [p] v)]))] c
 desugarLetRec ((p,v):xs) c = LetS "let" [(p,(AppFunS (IdS "Y") [(FunS [p] v)]))] (desugarLetRec xs c)
-
-toString :: [Char] -> String -> String 
-toString [x] acc = [x] ++ acc 
-toString (x:xs) acc = toString ([x]++acc) xs 
 
 reverseList :: ASA -> ASA -> ASA 
 reverseList Null acc = acc 
