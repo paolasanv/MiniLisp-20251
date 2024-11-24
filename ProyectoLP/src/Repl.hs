@@ -4,7 +4,6 @@ import Parser
 import Lexer
 import Desugar
 import Interp
-import Test
 
 import Control.Exception
 import Control.Monad.Trans.Class
@@ -36,11 +35,6 @@ repl = do
     (Nothing, _) -> return ()
     (Just [], _) -> repl
     (Just [":q"], _) -> return ()
-    (Just ["test",num], _) ->
-      case (readMaybe num :: Maybe Int) of
-        Nothing -> outputStrLn "El parámetro debe ser un número" >> repl
-        Just n -> lift (runTests n >> return ()) >> repl
-    (Just ("test":_), _) -> outputStrLn "El modo de uso es: test <numero_de_pruebas>" >> repl
     (_, Just xs) -> lift (catch (putStrLn $ show $ strict $ interp (desugar $ parser $ lexer xs) [("Y", y)]) (\(e :: ErrorCall) -> putStrLn $ displayException e)) >> repl
     
 
