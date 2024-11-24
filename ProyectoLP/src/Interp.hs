@@ -1,5 +1,6 @@
 module Interp where
 
+import Lexer
 import Desugar
 import Parser
 
@@ -47,7 +48,7 @@ interp (Id s) env =  deleteMaybe (error "Varible libre") (lookup s env)
 interp (Char c) env = CharV c
 interp (Null) env = NullV
 interp (String xs) env = StringV xs
-interp (Cons h t) env = ConsV (interp h env) (interp t env) 
+interp (Cons h t) env = ConsV (strict $ interp h env) (strict $ interp t env) 
 interp (OpUnario "add1" expr) env = NumV (num (strict (interp expr env)) + 1) 
 interp (OpUnario "sub1" expr) env = NumV (num (strict (interp expr env)) - 1) 
 interp (OpUnario "sqrt" expr) env = NumV (sqrt (num (strict (interp expr env)))) 
