@@ -151,7 +151,7 @@ data SASA = NumS Double
         | List2StrS SASA
         | MapS SASA SASA
         | FilterS SASA SASA
-       
+       deriving (Eq)
 
 instance Show SASA where
   show (NumS x) = show x
