@@ -1,6 +1,5 @@
 module Restricciones where
 
-import Data.List 
 import Lexer
 import Parser
 import Data.List
@@ -72,7 +71,7 @@ restricciones ((n,(LetS "let" ys c)):xs) l = restricciones xs (l ++ [(TipoDe n, 
             ids = filter' (take m xs)  m []
             m = 2 * length ys
             l2 = restriLetId ys xs []
-restricciones ((n,(LetS lets ys c)):xs) l = restricciones xs (l ++ [(TipoDe n, TipoDe (lookup' c xs))] ++ l2 ++ l3 ++ l4)
+restricciones ((n,(LetS "let*" ys c)):xs) l = restricciones xs (l ++ [(TipoDe n, TipoDe (lookup' c xs))] ++ l2 ++ l3 ++ l4)
         where 
             l4 = libresList (map fst ys) ids (drop (m+1) xs) [] --vars del cuerpo
             l3 = libresList (map fst ys) ids (take m (tail xs)) [] --vars dentro de otras vars
@@ -97,7 +96,7 @@ restriLetId (x:xs) ((n,a):(m,b):ys) acc = restriLetId xs ys (acc ++ [(TipoDe n, 
 
 libresList :: [String] -> [(Int,SASA)] -> [(Int,SASA)] -> [(Tipo,Tipo)] -> [(Tipo,Tipo)]
 libresList [] _ _ acc = acc -- xs es lista de id, zs contiene la enumeracion de las id, ys contiene las subexpr del cuerpo
-libresList (x:xs) ((i,j):zs) ys acc = libresList xs zs ys (acc ++ [(TipoDe i, TipoDe m) | m <- l])
+libresList (x:xs) ((i,j):zs) (y:ys) acc = libresList xs zs ys (acc ++ [(TipoDe i, TipoDe m) | m <- l])
     where
        l = libres x ys []
 
