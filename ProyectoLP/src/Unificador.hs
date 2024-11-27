@@ -8,15 +8,15 @@ import Restricciones
 
 type Sustitucion = (Int,Tipo)
 
-unificar :: [(Tipo,Tipo)] -> Tipo --[Sustitucion]
+unificar :: [(Tipo,Tipo)] -> Tipo--[Sustitucion]
 unificar restricciones = unificar' restricciones [] n
 	where 
 		(TipoDe n) = fst $ head restricciones
 
-unificar' :: [(Tipo, Tipo)] ->[Sustitucion] -> Int -> Tipo --[Sustitucion]
-unificar' [] ys n = case (lookup n ys) of  
- 	Nothing -> error "Algo salió mal xd"
-    	Just t -> t
+unificar' :: [(Tipo, Tipo)] ->[Sustitucion] -> Int -> Tipo--[Sustitucion]
+unificar' [] ys n = case (lookup n ys) of
+    Nothing -> error "Algo salió mal xd"
+    Just t -> t
 unificar' ((TNum, TNum):xs) ys n = unificar' xs ys n --x,y son constantes
 unificar' ((TBool, TBool):xs) ys n = unificar' xs ys n
 unificar' ((TChar, TChar):xs) ys n = unificar' xs ys n
@@ -31,9 +31,8 @@ unificar' ((t,TipoDe y):xs) ys n = unificar' l ((y,t):s) n
         where 
             s = sustituirSust (y,t) ys --y:=[x] -- sustitucion ocurre en las sustituciones
             l = sustituirPila (y,t) xs --la sustitucion ocurre en la pila
-unificar' ((TFun x1 x2, TFun y1 y2):xs) ys n = if (tamConstructor (TFun x1 x2) 0) == (tamConstructor (TFun y1 y2) 0) 
-     then unificar' ((añadirConstructor (TFun x1 x2) (TFun y1 y2)) ++ xs) ys n
-     else unificar' xs ys n 
+unificar' ((TFun x1 x2, TFun y1 y2):xs) ys n 
+    | (tamConstructor (TFun x1 x2) 0) == (tamConstructor (TFun y1 y2) 0) = unificar' ((añadirConstructor (TFun x1 x2) (TFun y1 y2)) ++ xs) ys n
 unificar' ((x,y):xs) _ _ = error "Error de tipos"
 
 
@@ -50,7 +49,7 @@ aplicarSust (TFun t1 t2) x t = TFun (aplicarSust t1 x t) (aplicarSust t2 x t)
 
 sustituirPila :: Sustitucion -> [(Tipo,Tipo)] -> [(Tipo,Tipo)] 
 sustituirPila s [] = []
-sustituirPila (n,t) ((t1,t2):xs) = (t1,aplicarSust t2 n t):sustituirPila (n,t) xs 
+sustituirPila (n,t) ((t1,t2):xs) = (aplicarSust t1 n t,aplicarSust t2 n t):sustituirPila (n,t) xs 
 
 sustituirSust :: Sustitucion -> [Sustitucion] -> [Sustitucion]
 sustituirSust s [] = []
