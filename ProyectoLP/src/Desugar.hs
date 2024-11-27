@@ -1,5 +1,6 @@
 module Desugar where
 
+import Lexer
 import Parser
 
 data ASA = Num Double
@@ -48,7 +49,7 @@ instance Show ASA where
   show (Fun i asa) = "(lambda (" ++ i  ++ ") " ++ show asa ++ ")" 
   show (AppFun asa1 asa2) =  "(" ++ show asa1 ++ " " ++ show asa2 ++ ")" 
   show (If asa1 asa2  asa3 ) = "(if " ++ show asa1 ++ " " ++ show asa2 ++ " " ++ show asa3 ++ ")"
-  show (String xs) =  "(string " ++ showS xs++ ")" 
+  show (String xs) =  "(string " ++ show xs++ ")" 
   show (Cons asa asa2) = "(cons " ++ show asa ++ " " ++ show asa2 ++ ")"  
 
 desugar :: SASA -> ASA
@@ -71,8 +72,7 @@ desugar (FunS xs c) = curryAndDesugar xs c
 desugar (AppFunS f xs) = desugarAppFun f (reverse xs)
 desugar (IfS c t e) = If (desugar c) (desugar t) (desugar e)
 desugar (CondS xs e) = desugarCond xs e
-desugar (ConsS x [y]) = Cons (desugar x) (desugar y)
-desugar (ConsS x xs) = Cons (desugar x) (desugarList xs)
+desugar (ConsS x y) = Cons (desugar x) (desugar y)
 desugar (ListS [x]) = Cons (desugar x) (Null)
 desugar (ListS (x:xs)) = Cons (desugar x) (desugarList xs)
 desugar (LengthS l)  = Length (desugar l)
