@@ -73,7 +73,7 @@ SASA : num                             											{NumS $1}
     | '(' cond '(' condiciones ')'  '(' else SASA ')' ')'  	{CondS $4 $8} 	
     | '(' string caracteres ')'                             {StringS $3}
     | '(' list args ')'                                     {ListS $3}
-    | '(' cons SASA args ')'                                {ConsS $3 $4}
+    | '(' cons SASA SASA ')'                                {ConsS $3 $4}
     | '(' length SASA ')'                                   {LengthS $3}
     | '(' head SASA ')'                                     {HeadS $3}
     | '(' tail SASA ')'                                     {TailS $3}
@@ -142,7 +142,7 @@ data SASA = NumS Double
         | StrAppendS [SASA]
         | StringRefS SASA SASA
         | ListS [SASA]
-        | ConsS SASA [SASA]
+        | ConsS SASA SASA
         | LengthS SASA
         | HeadS SASA
         | TailS SASA
@@ -151,75 +151,5 @@ data SASA = NumS Double
         | List2StrS SASA
         | MapS SASA SASA
         | FilterS SASA SASA
-       deriving (Eq)
-
-instance Show SASA where
-  show (NumS x) = show x
-  show (BooleanS True) = "#t"
-  show (BooleanS False) = "#f"
-  show (IdS s) = s
-  show (CharS c) = "#|" ++ [c]
-  show (NullS) = "null"
-  show (Op1S "add1" sasa) = "(add1 " ++ show sasa ++ ")"
-  show (Op1S "sub1" sasa) = "(sub1 " ++ show sasa ++ ")"
-  show (Op1S "sqrt" sasa) = "(sqrt " ++ show sasa ++ ")"
-  show (Op1S "not" sasa) = "(not " ++ show sasa ++ ")"
-  show (Op2S "+" sasa) = "(+ " ++ showLista sasa ++ ")"
-  show (Op2S "-" sasa) = "(- " ++ showLista sasa ++ ")"
-  show (Op2S "*" sasa) = "(* " ++ showLista sasa ++ ")"
-  show (Op2S "/" sasa) = "(/ " ++ showLista sasa ++ ")"
-  show (Op2S "=" sasa) = "(= " ++ showLista sasa ++ ")"
-  show (Op2S "<" sasa) = "(< " ++ showLista sasa ++ ")"
-  show (Op2S ">" sasa) = "(> " ++ showLista sasa ++ ")"
-  show (Op2S "or" sasa) = "(or " ++ showLista sasa ++ ")"
-  show (Op2S "and" sasa) = "(and " ++ showLista sasa ++ ")"
-  show (Op2S "expt" sasa) = "(expt " ++ showLista sasa ++ ")"
-  show (LetS "letrec" valor cuerpo) = "(letrec (" ++ showD valor ++ ") " ++ show cuerpo ++ ")"
-  show (LetS "let" valor cuerpo) = "(let (" ++ showD valor ++ ") " ++ show cuerpo ++ ")"
-  show (LetS "let*" valor cuerpo) = "(let* (" ++ showD valor ++ ") " ++ show cuerpo ++ ")"
-  show (FunS f sasa) = "(lambda (" ++ showVar f ++ ") " ++ show sasa ++ ")"
-  show (AppFunS sasa sasa2) = "(" ++ show sasa ++ " " ++ showLista sasa2 ++ ")"
-  show (IfS sasa sasa2 sasa3) = "(if " ++ show sasa ++ " " ++ show sasa2 ++ " " ++ show sasa3 ++ ")"
-  show (CondS xs sasa) = "(cond (" ++ showCond xs ++ ")" ++ " (else " ++  show sasa ++ ")" ++ ")"
-  show (StringS xs) =  "(string " ++ showS xs++ ")" 
-  show (ListS xs) = "(list " ++ showLista xs ++ ")" 
-  show (ConsS sasa xs) = "(cons " ++ show sasa ++ " " ++ showLista xs ++ ")"
-  show (LengthS sasa) = "(length " ++ show sasa ++ ")"
-  show (HeadS sasa) = "(head " ++ show sasa ++ ")"
-  show (TailS sasa) = "(tail " ++ show sasa ++ ")"
-  show (ListAppendS sasa) = "(append " ++ showLista sasa ++ ")"
-  show (ReverseS sasa) = "(reverse " ++ show sasa ++ ")"
-  show (StrAppendS xs) = "(string-append " ++ showLista xs ++ ")"
-  show (List2StrS sasa) = "(string->list " ++ show sasa ++ ")"
-  show (StringRefS sasa1 sasa2) = "(string-ref " ++ show sasa1 ++ " " ++ show sasa2 ++ ")"
-  show (MapS sasa1 sasa2) = "(map " ++ show sasa1 ++ " " ++ show sasa2 ++ ")"
-  show (FilterS sasa1 sasa2) = "(filter " ++ show sasa1 ++ " " ++ show sasa2 ++ ")"
-
-showLista :: [SASA] -> String
-showLista [x] = show x
-showLista [x,y] = show x ++ " " ++ show y
-showLista (x:xs) = show x ++ " " ++ showLista xs
-
-showD :: [(String, SASA)] -> String
-showD [(s,sasa)] = "[" ++ s ++ " " ++ show sasa ++ "]"
-showD ((a,b):xs) = "[" ++ a ++ " " ++ show b ++ "]" ++ " " ++showD xs
-
-showVar :: [String] -> String
-showVar [x] = x
-showVar (x:xs) = x ++ " " ++ showVar xs
-
-showCond :: [(SASA,SASA)] -> String
-showCond [(sasa,sasa2)] = "[" ++ show sasa ++ " " ++ show sasa2  ++ "]"
-showCond ((sasa,sasa2):xs) = "[" ++ show sasa ++ " " ++ show sasa2  ++ "] " ++ showCond xs
-
-showChars :: [Char] -> String
-showChars [x] = [x] ++ []
-showChars (x:xs) = [x] ++  showChars xs
-
-showS :: [Char] -> String
-showS [x] = "#|" ++ [x]
-showS (x:xs) = "#|" ++ [x] ++ " " ++ showS xs
-
-
-
+        deriving (Show,Eq)   
 }
