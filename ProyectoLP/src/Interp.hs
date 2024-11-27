@@ -184,3 +184,4 @@ listToStr Null acc = acc
 listToStr (Cons (Char a) Null) acc =  acc ++ [a]
 listToStr (Cons (Char a) b) acc = listToStr b (acc++[a]) 
 listToStr _ acc = error "La lista debe contener unicamente caracteres"
+
