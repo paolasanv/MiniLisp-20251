@@ -4,6 +4,9 @@ import Parser
 import Lexer
 import Desugar
 import Interp
+import Subexpresiones
+import Restricciones
+import Unificador
 
 import Control.Exception
 import Control.Monad.Trans.Class
@@ -11,23 +14,12 @@ import Data.Char
 import System.Console.Haskeline
 import Text.Read (readMaybe)
 
-
-
 combinadorY :: String
 combinadorY = "(lambda (f) ((lambda (x) (f (x x))) (lambda (x) (f (x x)))))"
 
 y :: Value
 y = interp (desugar $ parser $ lexer combinadorY) []
 
-
-
--- Función encargada de llevar la ejecución del programa mediante los siguientes pasos:
--- 1. Impresión del propt.
--- 2. Lectura de una cadena.
--- 3. Si la cadena es igual a ":q", se cierra el intérprete.
--- 4. En caso contrario, realiza la generación de código ejecutable aplicando los análisis en
---    orden siguiente: léxico, sintáctico, semántico.
--- 5. Vuelve a ejecutar el ciclo.
 repl :: InputT IO ()
 repl = do
   minput <- getInputLine "> "
@@ -35,10 +27,14 @@ repl = do
     (Nothing, _) -> return ()
     (Just [], _) -> repl
     (Just [":q"], _) -> return ()
-    (_, Just xs) -> lift (catch (putStrLn $ show $ strict $ interp (desugar $ parser $ lexer xs) [("Y", y)]) (\(e :: ErrorCall) -> putStrLn $ displayException e)) >> repl
+    (Just [":t"], _) -> do 
+      lift $ putStrLn "El modo de uso es :t <expr> "
+      repl
+    (_, Just xs) -> do
+      case (splitAt 3 xs) of
+        (":t ", expr) ->  lift (catch (putStrLn $ show $ unificar $ restricciones $ subexpresiones $ parser $ lexer expr) (\(e :: ErrorCall) -> putStrLn $  displayException e)) >> repl
+        _ -> lift (catch (putStrLn $ show $ strict $ interp (desugar $ parser $ lexer xs) [("Y", y)]) (\(e :: ErrorCall) -> putStrLn $ displayException e)) >> repl
     
-
--- Función principal. Da la bienvenida al usuario y ejecuta el REPL.
 main = do
-  putStrLn "Mini-Lisp v3.0. Bienvenido." 
+  putStrLn "Mini-Lisp. Bienvenido :)" 
   runInputT defaultSettings repl
