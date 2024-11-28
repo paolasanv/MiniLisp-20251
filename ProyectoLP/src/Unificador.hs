@@ -8,16 +8,17 @@ import Restricciones
 
 type Sustitucion = (Int,Tipo)
 
-unificar :: [(Tipo,Tipo)] -> Tipo--[Sustitucion]
-unificar restricciones = unificar' restricciones [] n
-	where 
-		(TipoDe n) = fst $ head restricciones
+unificar :: [(Tipo,Tipo)] -> Tipo
+unificar restricciones = case (unificar' restricciones [] n) of
+    Left ex -> error ex
+    Right t -> t 
+  where (TipoDe n) = fst $ head restricciones
 
-unificar' :: [(Tipo, Tipo)] ->[Sustitucion] -> Int -> Tipo--[Sustitucion]
+unificar' :: [(Tipo, Tipo)] ->[Sustitucion] -> Int -> Either String Tipo
 unificar' [] ys n = case (lookup n ys) of
-    Nothing -> error "Algo salió mal xd"
-    Just t -> t
-unificar' ((TNum, TNum):xs) ys n = unificar' xs ys n --x,y son constantes
+    Nothing -> Left "Expresión no definida"
+    Just t ->  Right t
+unificar' ((TNum, TNum):xs) ys n = unificar' xs ys n 
 unificar' ((TBool, TBool):xs) ys n = unificar' xs ys n
 unificar' ((TChar, TChar):xs) ys n = unificar' xs ys n
 unificar' ((TString, TString):xs) ys n= unificar' xs ys n
@@ -25,16 +26,15 @@ unificar' ((TList, TList):xs) ys n = unificar' xs ys n
 unificar' ((TipoDe x, TipoDe y):xs) ys n | (x==y) = unificar' xs ys n
 unificar' ((TipoDe x,t):xs) ys n = unificar' l ((x,t):s) n
         where 
-            s = sustituirSust (x,t) ys --x:=[y] -- sustitucion ocurre en las sustituciones
-            l = sustituirPila (x,t) xs --la sustitucion ocurre en la pila
+            s = sustituirSust (x,t) ys 
+            l = sustituirPila (x,t) xs 
 unificar' ((t,TipoDe y):xs) ys n = unificar' l ((y,t):s) n 
         where 
-            s = sustituirSust (y,t) ys --y:=[x] -- sustitucion ocurre en las sustituciones
-            l = sustituirPila (y,t) xs --la sustitucion ocurre en la pila
+            s = sustituirSust (y,t) ys 
+            l = sustituirPila (y,t) xs 
 unificar' ((TFun x1 x2, TFun y1 y2):xs) ys n 
     | (tamConstructor (TFun x1 x2) 0) == (tamConstructor (TFun y1 y2) 0) = unificar' ((añadirConstructor (TFun x1 x2) (TFun y1 y2)) ++ xs) ys n
-unificar' ((x,y):xs) _ _ = error "Error de tipos"
-
+unificar' ((x,y):xs) _ _ = Left "Error de tipos" 
 
 aplicarSust :: Tipo -> Int -> Tipo -> Tipo
 aplicarSust TNum _ _= TNum 
@@ -55,7 +55,7 @@ sustituirSust :: Sustitucion -> [Sustitucion] -> [Sustitucion]
 sustituirSust s [] = []
 sustituirSust (n,t) ((m,t'):xs) = (m,aplicarSust t' n t):sustituirSust (n,t) xs 
 
-tamConstructor :: Tipo -> Int -> Int --(devuelve true si los constructores son del mismo tamaño)
+tamConstructor :: Tipo -> Int -> Int 
 tamConstructor TNum acc = 1 + acc 
 tamConstructor TBool acc = 1 + acc 
 tamConstructor TChar acc = 1 + acc 
