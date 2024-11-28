@@ -147,7 +147,7 @@ lexer (x:xs)
 lexer ('-':y:ys)
   | isDigit y = TokenNum (read ('-':c)) : (lexer d)
     where (c,d) = doubleSpan (y:ys) 
-lexer (_:xs) = error "Símbolo no válido/Error de sintaxis"
+lexer (_:xs) = error "Expresión no válida"
 
 doubleSpan :: String -> (String,String)
 doubleSpan xs = if null siguientesDigitos then (primerosDigitos,resto1)
