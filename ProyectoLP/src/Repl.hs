@@ -33,8 +33,17 @@ repl = do
     (_, Just xs) -> do
       case (splitAt 3 xs) of
         (":t ", expr) ->  lift (catch (putStrLn $ show $ unificar $ restricciones $ subexpresiones $ parser $ lexer expr) (\(e :: ErrorCall) -> putStrLn $  displayException e)) >> repl
-        _ -> lift (catch (putStrLn $ show $ strict $ interp (desugar $ parser $ lexer xs) [("Y", y)]) (\(e :: ErrorCall) -> putStrLn $ displayException e)) >> repl
-    
+        _ -> lift (catch (putStrLn $ show $ strict $ interp (desugar $ expresion xs) [("Y", y)]) (\(e :: ErrorCall) -> putStrLn $ displayException e)) >> repl
+
 main = do
   putStrLn "Mini-Lisp. Bienvenido :)" 
   runInputT defaultSettings repl
+
+expresion :: String -> SASA
+expresion e = case (unificar' r [] n) of 
+        Left ex -> error ex
+        Right v -> sasa
+    where 
+     (TipoDe n) = fst $ head r    
+     r = restricciones $ subexpresiones sasa
+     sasa = parser $ lexer e
