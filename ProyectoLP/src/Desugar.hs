@@ -24,34 +24,8 @@ data ASA = Num Double
         | Reverse ASA
         | List2Str ASA
         | Filter ASA ASA
-   
-instance Show ASA where
-  show (Num x) = show x
-  show (Boolean True) = "#t"
-  show (Boolean False) = "#f" 
-  show (Id s) = s
-  show (Char e) = "#|" ++ [e]
-  show (Null) = "null"
-  show (OpUnario "add1" asa) = "(add1 " ++ show asa ++ ")" 
-  show (OpUnario "sub1" asa) = "(sub1 " ++ show asa ++ ")" 
-  show (OpUnario "sqrt" asa) = "(sqrt " ++ show asa ++ ")" 
-  show (OpUnario "not" asa) = "(not " ++ show asa ++ ")" 
-  show (OpBinario "+" asa1 asa2) = "(+ " ++ show asa1 ++ " " ++ show asa2 ++ ")" 
-  show (OpBinario "-" asa1 asa2) = "(- " ++ show asa1 ++ " " ++ show asa2 ++ ")" 
-  show (OpBinario "*" asa1 asa2) = "(* " ++ show asa1 ++ " " ++ show asa2 ++ ")" 
-  show (OpBinario "/" asa1 asa2) = "(/ " ++ show asa1 ++ " " ++ show asa2 ++ ")" 
-  show (OpBinario "expt" asa1 asa2) = "(expt " ++ show asa1 ++ " " ++ show asa2 ++ ")" 
-  show (OpBinario "<" asa1 asa2) = "(< " ++ show asa1 ++ " " ++ show asa2 ++ ")" 
-  show (OpBinario ">" asa1 asa2) = "(> " ++ show asa1 ++ " " ++ show asa2 ++ ")" 
-  show (OpBinario "=" asa1 asa2) = "(= " ++ show asa1 ++ " " ++ show asa2 ++ ")" 
-  show (OpBinario "or" asa1 asa2) = "(or " ++ show asa1 ++ " " ++ show asa2 ++ ")" 
-  show (OpBinario "and" asa1 asa2) = "(and " ++ show asa1 ++ " " ++ show asa2 ++ ")" 
-  show (Fun i asa) = "(lambda (" ++ i  ++ ") " ++ show asa ++ ")" 
-  show (AppFun asa1 asa2) =  "(" ++ show asa1 ++ " " ++ show asa2 ++ ")" 
-  show (If asa1 asa2  asa3 ) = "(if " ++ show asa1 ++ " " ++ show asa2 ++ " " ++ show asa3 ++ ")"
-  show (String xs) =  "(string " ++ show xs++ ")" 
-  show (Cons asa asa2) = "(cons " ++ show asa ++ " " ++ show asa2 ++ ")"  
-
+        deriving (Show)
+ 
 desugar :: SASA -> ASA
 desugar (NumS x) = Num x
 desugar (BooleanS b) = Boolean b
@@ -128,3 +102,4 @@ desugarCond ((c,t):xs) e = If (desugar c) (desugar t) (desugarCond xs e)
 desugarLetRec :: [(String,SASA)] -> SASA -> SASA
 desugarLetRec [(p,v)] c =  LetS "let" [(p,(AppFunS (IdS "Y") [(FunS [p] v)]))] c
 desugarLetRec ((p,v):xs) c = LetS "let" [(p,(AppFunS (IdS "Y") [(FunS [p] v)]))] (desugarLetRec xs c)
+
