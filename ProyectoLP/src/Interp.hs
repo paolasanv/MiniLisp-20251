@@ -15,14 +15,6 @@ data Value =  NumV Double
            
 type Env = [(String,Value)]
 
-num :: Value -> Double
-num (NumV n) = n
-num _ = error "¡Error! Se esperaba un número"
-
-bool :: Value -> Bool
-bool (BooleanV b) = b
-bool _ = error "¡Error! Se esperaba un valor de verdad"
-
 instance Show Value where
   show (NumV n)= show n 
   show (BooleanV True) = "#t"
@@ -44,7 +36,9 @@ showListV (x:xs) = show x ++ " " ++ showListV xs
 interp :: ASA -> Env -> Value
 interp (Num n) env = NumV n
 interp (Boolean b) env = BooleanV b 
-interp (Id s) env =  deleteMaybe (error "Varible libre") (lookup s env)
+interp (Id s) env =  case (lookup s env) of
+  Nothing -> error "Varible libre"
+  Just m -> m
 interp (Char c) env = CharV c
 interp (Null) env = NullV
 interp (String xs) env = StringV xs
@@ -105,16 +99,24 @@ interp (If c t e) env = case bool(strict (interp c env)) of
 interp (Length l) env = NumV (lengthList l 0)   
 interp (Head l) env = case l of
    (Cons a b) -> interp a env
-   (Null) -> error "¡Error! Lista vacía"
+   (Null) -> error "Lista vacía"
 interp (Tail l) env = case l of
   (Cons a b) -> interp b env
-  (Null) -> error "¡Error! Lista vacía"   
+  (Null) -> error "Lista vacía"   
 interp (ListAppend (x:xs)) env = interp (append x xs) env
 interp (Reverse l) env = interp (reverseList l Null ) env
 interp (StrAppend s) env = StringV (strApp s []) 
 interp (List2Str l) env = StringV (listToStr l [])
 interp (Filter f l) env = interpFilter f l env
 interp (StringRef (String c) n) env = CharV $ charAt c  (num(interp n env))
+
+num :: Value -> Double
+num (NumV n) = n
+num _ = error "Se esperaba un número"
+
+bool :: Value -> Bool
+bool (BooleanV b) = b
+bool _ = error "Se esperaba un valor de verdad"
 
 strict :: Value -> Value
 strict (NumV n) = NumV n
@@ -134,10 +136,6 @@ ambienteClosure (ClosureV _ _ e) = e
 
 paramClosure :: Value -> String
 paramClosure (ClosureV p _ _) = p
-
-deleteMaybe :: a -> Maybe a -> a
-deleteMaybe d Nothing = d
-deleteMaybe _ (Just x) = x 
 
 interpFilter :: ASA -> ASA -> Env -> Value
 interpFilter f Null env = NullV
@@ -160,7 +158,7 @@ lengthList (Cons h t) acc = case h of
   (Cons (Cons h2 t2) t3) -> lengthList t3 (acc + 1) 
   _ -> lengthList t (acc + 1) 
 
-append :: ASA -> [ASA] ->ASA --Solo deberia recibir listas 
+append :: ASA -> [ASA] ->ASA 
 append asa [] = asa 
 append (Cons h Null) (x:xs) = Cons h (append x xs)
 append (Cons h x) xs = Cons h (append x xs) 
@@ -169,19 +167,14 @@ append Null (x:xs) = append x xs
 reverseList :: ASA -> ASA -> ASA 
 reverseList Null acc = acc 
 reverseList (Cons a b) acc = reverseList b (Cons a acc)
-reverseList _ acc = error "Se esperaba una lista"
 
 strApp :: [ASA] -> String -> String 
 strApp [x] acc = case x of 
   (String s) -> acc ++ s
-  _ -> error "Se esperaba una cadena"
 strApp (x:xs) acc = case x of
   (String s) -> strApp xs (acc ++ s)
-  _ -> error "Se esperaba una cadena"
 
 listToStr :: ASA -> String -> String
 listToStr Null acc = acc 
 listToStr (Cons (Char a) Null) acc =  acc ++ [a]
 listToStr (Cons (Char a) b) acc = listToStr b (acc++[a]) 
-listToStr _ acc = error "La lista debe contener unicamente caracteres"
-
