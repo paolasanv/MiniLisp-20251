@@ -11,10 +11,20 @@ data Tipo = TipoDe Int
          | TChar
          | TString
          | TList 
-         | TFun Tipo Tipo --[[1]] -> [[3]]
-         deriving (Show)
+         | TFun Tipo Tipo 
 
--- restricciones $ subexpresiones $ parser $ lexer "expr"
+instance Show Tipo where
+    show TNum = "type number"
+    show TBool = "type bool"
+    show TChar = "type char"
+    show TString = "type string"
+    show TList = "type list"
+    show (TFun t1 t2) = show t1 ++ " -> " ++ show t2 
+    show (TipoDe n) = case n of
+        -1 -> "a"
+        0 -> "b"
+        _ -> "type " ++ show n
+
 restricciones ::  [(Int,SASA)] -> [(Tipo,Tipo)]
 restricciones subexpr = restricciones' subexpr []
 
@@ -57,7 +67,7 @@ restricciones' ((n,(IfS c t e)):xs) l = restricciones' xs (l ++ [(TipoDe n, Tipo
             tipoT = lookup' t xs
 restricciones' ((n,(StrAppendS ys)):xs) l = restricciones' xs (l ++ [(TipoDe n, TString)] ++ l2)
         where 
-            l2 = restriESpecial ys xs TString []
+            l2 = restriEspecial ys xs TString []
 restricciones' ((n,(StringRefS c m)):xs) l = restricciones' xs (l ++ [(TipoDe n, TChar), (TipoDe (lookup' c xs), TString), (TipoDe (lookup' m xs), TNum)])
 restricciones' ((n,(ListS ys)):xs) l = restricciones' xs (l++[(TipoDe n, TList)])
 restricciones' ((n,(ConsS a ys)):xs) l = restricciones' xs (l ++ [(TipoDe n, TList), (TipoDe (1 + lookup' a xs),TList)])
@@ -65,12 +75,12 @@ restricciones' ((n,(LengthS lst)):xs) l = restricciones' xs (l ++ [(TipoDe n,TNu
 restricciones' ((n,(HeadS h)):xs) l = restricciones' xs (l ++ [(TipoDe n, TipoDe (n+2)),(TipoDe (lookup' h xs),TList)]) 
 restricciones' ((n,(TailS t)):xs) l = restricciones' xs (l ++ [(TipoDe n, TList),(TipoDe (n+1), TList)])
 restricciones' ((n,(ListAppendS ys)):xs) l = restricciones' xs (l ++ [(TipoDe n, TList)] ++ l2)
-        where l2 = restriESpecial ys xs TList []
+        where l2 = restriEspecial ys xs TList []
 restricciones' ((n,(ReverseS lst)):xs) l = restricciones' xs (l ++ [(TipoDe n, TList),(TipoDe (n+1), TList)])
 restricciones' ((n,(List2StrS lst)):xs) l = restricciones' xs (l ++ [(TipoDe n, TString), (TipoDe (n+1), TList)] ++ l2) 
         where 
             l2 = case lst of
-                (ListS l) -> restriESpecial l xs TChar []
+                (ListS l) -> restriEspecial l xs TChar []
                 _ -> []
 restricciones' ((n,(FunS (y:ys) c)):xs) l = restricciones' xs (l++ l2 ++ l3)
         where 
@@ -100,10 +110,10 @@ restricciones' ((n,(MapS f lst)):xs) l = restricciones' xs (l ++ [(TipoDe n, TLi
 restricciones' ((n,(CondS ys e)):xs) l = restricciones' xs (l ++ l6 ++ [(TipoDe n, TipoDe (lookup' e xs))] ++ l3 ++ l5 ++ [(TipoDe (lookup' e xs), TipoDe (lookup' h xs))])
         where 
             l6 = restriCond n l4 xs [] --tipo de cond = tipo de cada then
-            l5 = restriESpecial l4 (tail xs) (TipoDe (lookup' h xs)) [] --todos los then son del mismo tipo
+            l5 = restriEspecial l4 (tail xs) (TipoDe (lookup' h xs)) [] --todos los then son del mismo tipo
             h =  head l4
             l4 = map snd ys -- todos los then
-            l3 = restriESpecial l2 xs TBool [] --todas las condiciones son bool
+            l3 = restriEspecial l2 xs TBool [] --todas las condiciones son bool
             l2 = map fst ys -- todas las condiciones
 
 restriCond :: Int -> [SASA] -> [(Int,SASA)] -> [(Tipo,Tipo)] -> [(Tipo,Tipo)]
@@ -124,9 +134,9 @@ filter' ((m,x):xs) n acc = case x of
 
 libresList :: [String] -> [(Int,SASA)] -> [(Int,SASA)] -> [(Tipo,Tipo)] -> [(Tipo,Tipo)]
 libresList [] _ _ acc = acc -- xs es lista de id, zs contiene la enumeracion de las id, ys contiene las subexpr del cuerpo
-libresList (x:xs) ((i,j):zs) (y:ys) acc = libresList xs zs ys (acc ++ [(TipoDe i, TipoDe m) | m <- l])
+libresList (x:xs) ((i,j):zs) ys acc = libresList xs zs ys (acc ++ [(TipoDe i, TipoDe m) | m <- l])
     where
-       l = libres x ys []
+       l = libres x ys [] --tail ys 
 
 libres :: String  -> [(Int, SASA)] -> [Int] -> [Int] 
 libres _ [] acc = acc 
@@ -158,6 +168,6 @@ restriApp :: [SASA] -> [(Int,SASA)] -> Tipo -> Tipo
 restriApp [] _ acc = acc
 restriApp (x:xs) ys acc = restriApp xs ys (TFun acc (TipoDe (lookup' x ys)))
 
-restriESpecial :: [SASA] -> [(Int,SASA)] -> Tipo -> [(Tipo,Tipo)] -> [(Tipo,Tipo)]
-restriESpecial [x] ys t acc = acc ++ [(TipoDe (lookup' x ys), t)]
-restriESpecial (x:xs) ys t acc = restriESpecial xs ys t (acc ++ [(TipoDe (lookup' x ys), t)])
+restriEspecial :: [SASA] -> [(Int,SASA)] -> Tipo -> [(Tipo,Tipo)] -> [(Tipo,Tipo)]
+restriEspecial [x] ys t acc = acc ++ [(TipoDe (lookup' x ys), t)]
+restriEspecial (x:xs) ys t acc = restriEspecial xs ys t (acc ++ [(TipoDe (lookup' x ys), t)])
