@@ -40,22 +40,22 @@ restricciones' ((n,(Op1S o e)):xs) l
     | o == "not" = restricciones' xs (l ++[(TipoDe n, TBool)] ++ [(TipoDe (n+1),TBool)]) 
     |otherwise = restricciones' xs (l ++[(TipoDe n, TNum)]++ [(TipoDe (n+1),TNum)])
 restricciones' ((n,(Op2S o ys)):xs) l = case o of
-    "or" ->  restricciones' xs (l ++[(TipoDe n, TBool)] ++ l2) -- ys debe ser bool
+    "or" ->  restricciones' xs (l ++[(TipoDe n, TBool)] ++ l2) 
         where
             l2 = restriArgs ys xs TBool
-    "and" ->  restricciones' xs (l ++[(TipoDe n, TBool)] ++ l2) -- ys debe ser bool
+    "and" ->  restricciones' xs (l ++[(TipoDe n, TBool)] ++ l2) 
         where
             l2 = restriArgs ys xs TBool
-    "<" ->  restricciones' xs (l ++[(TipoDe n, TBool)] ++l2) -- ys debe ser Num
+    "<" ->  restricciones' xs (l ++[(TipoDe n, TBool)] ++l2) 
         where
             l2 = restriArgs ys xs TNum
-    ">" ->  restricciones' xs (l ++[(TipoDe n, TBool)] ++ l2) -- ys debe ser Num
+    ">" ->  restricciones' xs (l ++[(TipoDe n, TBool)] ++ l2) 
         where
             l2 = restriArgs ys xs TNum
-    "=" ->  restricciones' xs (l ++[(TipoDe n, TBool)] ++l2) -- ys debe ser Num
+    "=" ->  restricciones' xs (l ++[(TipoDe n, TBool)] ++l2) 
         where
             l2 = restriArgs ys xs TNum
-    _ ->  restricciones' xs (l ++[(TipoDe n, TNum)] ++l2) -- ys debe ser Num
+    _ ->  restricciones' xs (l ++[(TipoDe n, TNum)] ++l2)
         where
             l2 = restriArgs ys xs TNum
 restricciones' ((n,(AppFunS f ys)):xs) l = restricciones' xs (l ++ [(TipoDe tipoF, restriApp ys xs (TipoDe n))]) --[[f]] = [[ys]]->[[f ys]]
@@ -84,8 +84,8 @@ restricciones' ((n,(List2StrS lst)):xs) l = restricciones' xs (l ++ [(TipoDe n, 
                 _ -> []
 restricciones' ((n,(FunS (y:ys) c)):xs) l = restricciones' xs (l++ l2 ++ l3)
         where 
-            l3 = libresList (y:ys) (take (length (y:ys)) xs) (drop (length (y:ys)) xs) [] --hay que eliminar de xs las apariciones de ys
-            l2 = [(TipoDe n, TFun (restriLambda ys xs (TipoDe (lookup' (IdS y) xs))) (TipoDe (lookup' c xs)))] --[[y:ys]] -> [[c]]
+            l3 = libresList (y:ys) (take (length (y:ys)) xs) (drop (length (y:ys)) xs) []
+            l2 = [(TipoDe n, TFun (restriLambda ys xs (TipoDe (lookup' (IdS y) xs))) (TipoDe (lookup' c xs)))]
 restricciones' ((n,(LetS "let" ys c)):xs) l = restricciones' xs (l ++ [(TipoDe n, TipoDe (lookup' c xs))] ++ l2 ++l3)
         where 
             l3 = libresList (map fst ys) ids (drop (m+1) xs) []
@@ -94,11 +94,11 @@ restricciones' ((n,(LetS "let" ys c)):xs) l = restricciones' xs (l ++ [(TipoDe n
             l2 = restriLetId ys xs []
 restricciones' ((n,(LetS "let*" ys c)):xs) l = restricciones' xs (l ++ [(TipoDe n, TipoDe (lookup' c xs))] ++ l2 ++ l3 ++ l4)
         where 
-            l4 = libresList (map fst ys) ids (drop (m+1) xs) [] --vars del cuerpo
-            l3 = libresList (map fst ys) ids (take m (tail xs)) [] --vars dentro de otras vars
-            ids = filter' (take m xs)  m [] --tiene el numero de subexpr de las ids
+            l4 = libresList (map fst ys) ids (drop (m+1) xs) []
+            l3 = libresList (map fst ys) ids (take m (tail xs)) []
+            ids = filter' (take m xs)  m []
             m = 2 * length ys
-            l2 = restriLetId ys xs [] --identificadores (i,v) [i] = [v]
+            l2 = restriLetId ys xs []
 restricciones' ((n,(LetS "letrec" ys c)):xs) l = restricciones' xs (l ++ [(TipoDe n, TipoDe (lookup' c xs))] ++ l2 ++l3)
         where 
             l3 = libresList (map fst ys) ids (drop (m+1) xs) []
@@ -109,12 +109,12 @@ restricciones' ((n,(FilterS f lst)):xs) l = restricciones' xs (l ++ [(TipoDe n, 
 restricciones' ((n,(MapS f lst)):xs) l = restricciones' xs (l ++ [(TipoDe n, TList),(TipoDe (n+1), TFun (TipoDe (-1)) (TipoDe 0)), (TipoDe (lookup' lst xs), TList)])
 restricciones' ((n,(CondS ys e)):xs) l = restricciones' xs (l ++ l6 ++ [(TipoDe n, TipoDe (lookup' e xs))] ++ l3 ++ l5 ++ [(TipoDe (lookup' e xs), TipoDe (lookup' h xs))])
         where 
-            l6 = restriCond n l4 xs [] --tipo de cond = tipo de cada then
-            l5 = restriEspecial l4 (tail xs) (TipoDe (lookup' h xs)) [] --todos los then son del mismo tipo
+            l6 = restriCond n l4 xs []
+            l5 = restriEspecial l4 (tail xs) (TipoDe (lookup' h xs)) []
             h =  head l4
-            l4 = map snd ys -- todos los then
-            l3 = restriEspecial l2 xs TBool [] --todas las condiciones son bool
-            l2 = map fst ys -- todas las condiciones
+            l4 = map snd ys
+            l3 = restriEspecial l2 xs TBool []
+            l2 = map fst ys
 
 restriCond :: Int -> [SASA] -> [(Int,SASA)] -> [(Tipo,Tipo)] -> [(Tipo,Tipo)]
 restriCond _ [] _ acc = acc 
@@ -126,27 +126,27 @@ lookup' i ((j, v) : xs)
   | i == v = j
   | otherwise = lookup' i xs
 
-filter' :: [(Int,SASA)] -> Int -> [(Int,SASA)] -> [(Int,SASA)] --se queda con las tuplas (n,IdS i)
+filter' :: [(Int,SASA)] -> Int -> [(Int,SASA)] -> [(Int,SASA)]
 filter' []  _ acc = acc
 filter' ((m,x):xs) n acc = case x of 
     (IdS i) -> filter' xs (n-1) (acc ++ [(m,x)])
     _ -> filter' xs (n-1) acc
 
 libresList :: [String] -> [(Int,SASA)] -> [(Int,SASA)] -> [(Tipo,Tipo)] -> [(Tipo,Tipo)]
-libresList [] _ _ acc = acc -- xs es lista de id, zs contiene la enumeracion de las id, ys contiene las subexpr del cuerpo
+libresList [] _ _ acc = acc 
 libresList (x:xs) ((i,j):zs) ys acc = libresList xs zs ys (acc ++ [(TipoDe i, TipoDe m) | m <- l])
     where
-       l = libres x ys [] --tail ys 
+       l = libres x ys [] 
 
 libres :: String  -> [(Int, SASA)] -> [Int] -> [Int] 
 libres _ [] acc = acc 
 libres i ((n,a):ys) acc =  case a of   
     (IdS s) -> if (i == s) then libres i ys (acc ++ [n])
                 else libres i ys acc
-    (LetS "let" ((x,v):xs) c) -> if (i == x) then []-- si son iguales ya no se sustituye en el cuerpo
-                else libres i ys acc --pude "sustituir"
-    (LetS "let*" ((x,v):xs) c) -> if (i==x) then libres i (subexpresiones' v (n+1) []) acc --sustituye en el value del id
-                else libres i ys acc --sustituye en el cuerpo	
+    (LetS "let" ((x,v):xs) c) -> if (i == x) then []
+                else libres i ys acc 
+    (LetS "let*" ((x,v):xs) c) -> if (i==x) then libres i (subexpresiones' v (n+1) []) acc
+                else libres i ys acc
     (LetS "letrec" ((x,v):xs) c) -> if (i == x) then []
                 else libres i ys acc
     _ -> libres i ys acc  
@@ -159,7 +159,6 @@ restriArgs :: [SASA] -> [(Int,SASA)] -> Tipo -> [(Tipo,Tipo)]
 restriArgs [] _  t = []
 restriArgs (x:xs) ((n,v):ys)  t = [(TipoDe n, t)] ++ restriArgs xs ys t
 
--- Para cada id, se tiene que tipo de (lambda (x y z) c) es [[lambda]] = [[x]] -> [[y]] -> [[z]] -> [[c]]
 restriLambda :: [String] -> [(Int,SASA)]-> Tipo -> Tipo 
 restriLambda [] _ acc = acc
 restriLambda (x:xs) ys acc = restriLambda xs ys (TFun acc (TipoDe (lookup' (IdS x) ys)))
