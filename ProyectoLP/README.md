@@ -11,6 +11,7 @@
 > Sánchez Victoria Leslie Paola
 
 **Ejecución**
+
 Para ejecutar el proyecto, seguir los siguientes pasos:
 
 1. Colocarse dentro de la carpeta src
@@ -19,4 +20,4 @@ Para ejecutar el proyecto, seguir los siguientes pasos:
 
 3. Escribir lo siguiente: 
 
- runhaskell --ghc-arg='-package array' --ghc-arg='-package transformers' --ghc-arg='-package haskeline' Repl.hs  
+ runhaskell --ghc-arg='-package array' --ghc-arg='-package transformers' Repl.hs  
