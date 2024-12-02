@@ -16,8 +16,11 @@ Para ejecutar el proyecto, seguir los siguientes pasos:
 
 1. Colocarse dentro de la carpeta src
 
-2. Abrir una terminar
+2. Abrir la terminar
 
 3. Escribir lo siguiente: 
+./repl.sh
+
+O alternativamente:
 
  runhaskell --ghc-arg='-package array' --ghc-arg='-package transformers' Repl.hs  
