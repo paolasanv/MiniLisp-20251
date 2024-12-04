@@ -10,15 +10,18 @@
 
 > Sánchez Victoria Leslie Paola
 
+**Requisitos**
+
+Tener instalado GHC, Cabal y Happy
+
 **Ejecución**
 
-Para ejecutar el proyecto, seguir los siguientes pasos:
+Para ejecutar el intérprete, seguir los siguientes pasos:
 
-1. Colocarse dentro de la carpeta src
+1. Dentro de la carpeta src abrir la terminal
 
-2. Abrir la terminar
-
-3. Escribir lo siguiente: 
+2. Escribir lo siguiente:
+   
 ./repl.sh
 
 O alternativamente:
