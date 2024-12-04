@@ -157,7 +157,7 @@ restriLetId (x:xs) ((n,a):(m,b):ys) acc = restriLetId xs ys (acc ++ [(TipoDe n, 
 
 restriArgs :: [SASA] -> [(Int,SASA)] -> Tipo -> [(Tipo,Tipo)]
 restriArgs [] _  t = []
-restriArgs (x:xs) ((n,v):ys)  t = [(TipoDe n, t)] ++ restriArgs xs ys t
+restriArgs (x:xs) ys  t = [(TipoDe (lookup' x ys), t)] ++ restriArgs xs ys t
 
 restriLambda :: [String] -> [(Int,SASA)]-> Tipo -> Tipo 
 restriLambda [] _ acc = acc
