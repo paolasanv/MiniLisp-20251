@@ -27,3 +27,27 @@ Para ejecutar el intérprete, seguir los siguientes pasos:
 O alternativamente:
 
  runhaskell --ghc-arg='-package array' --ghc-arg='-package transformers' Repl.hs  
+
+
+El intérprete permite evaluar expresiones e inferir sus tipos. 
+
+> <expr>    (Para interpretar la expresión)
+
+> :t <expr> (Para obtener el tipo de una expresión)
+
+> :q        (Para salir)
+
+
+Algunos ejemplos:
+
+	$ ./repl.sh 
+	Mini-Lisp. Bienvenido :)
+	> :t (string #|h #|e #|l #|l #|o) 
+	type string
+	> 1.1786e-5
+	1.1786e-5
+	> (let ([a 10] [b 20] [c 30]) (let ([sum (+ a b c)]) (/ sum 3)))
+	20.0
+	> :t (+ (* 2 55.2) (add1 2.88) (/ (sqrt 2) #t))
+	Error de tipos
+
