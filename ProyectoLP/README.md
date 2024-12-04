@@ -31,11 +31,9 @@ O alternativamente:
 
 El intérprete permite evaluar expresiones e inferir sus tipos. 
 
-> <expr>    (Para interpretar la expresión)
-
-> :t <expr> (Para obtener el tipo de una expresión)
-
-> :q        (Para salir)
+	> <expr>    (Para interpretar la expresión)
+	> :t <expr> (Para obtener el tipo de una expresión)
+	> :q        (Para salir)
 
 
 Algunos ejemplos:
