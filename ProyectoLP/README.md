@@ -26,7 +26,8 @@ Para ejecutar el intérprete, seguir los siguientes pasos:
 
 O alternativamente:
 
- runhaskell --ghc-arg='-package array' --ghc-arg='-package transformers' Repl.hs  
+ _runhaskell --ghc-arg='-package array' --ghc-arg='-package transformers' Repl.hs_  
+
 
 
 El intérprete permite evaluar expresiones e inferir sus tipos. 
@@ -34,6 +35,7 @@ El intérprete permite evaluar expresiones e inferir sus tipos.
 	> <expr>    (Para interpretar la expresión)
 	> :t <expr> (Para obtener el tipo de una expresión)
 	> :q        (Para salir)
+
 
 
 Algunos ejemplos:
