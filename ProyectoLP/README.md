@@ -21,8 +21,8 @@ Para ejecutar el intérprete, seguir los siguientes pasos:
 1. Dentro de la carpeta src abrir la terminal
 
 2. Escribir lo siguiente:
-   
-./repl.sh
+
+ _chmod +x repl.sh_ (para cambiar los permisos de ejecución) y después _./repl.sh_
 
 O alternativamente:
 
