@@ -6,7 +6,7 @@
 
 > del Valle Vera Nancy Elena
 
-> Martínez Higalgo Paola Mildred
+> Martínez Hidalgo Paola Mildred
 
 > Sánchez Victoria Leslie Paola
 
@@ -28,8 +28,13 @@ O alternativamente:
 
  _runhaskell --ghc-arg='-package array' --ghc-arg='-package transformers' Repl.hs_  
 
+**video**
+
+Link:
 
 
+
+**Notas especiales**
 El intérprete permite evaluar expresiones e inferir sus tipos. 
 
 	> <expr>    (Para interpretar la expresión)
